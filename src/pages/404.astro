@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { notFound } from '../data/content';
+import { site } from '../data/site';
+import { url } from '../lib/paths';
+---
+<Base noindex title={`${notFound.title} | ${site.name}`} description={notFound.text}>
+  <section class="nf container" aria-labelledby="nf-title">
+    <h1 id="nf-title" class="display-l">{notFound.title}</h1>
+    <p class="lead">{notFound.text}</p>
+    <p><a class="btn btn--solid" href={url('/')}>{notFound.cta}</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: var(--section-y);
+  }
+</style>

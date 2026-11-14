@@ -1,0 +1,47 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { apoio } from '../../data/content';
+---
+<section id={apoio.id} class="section" aria-labelledby="apoio-title">
+  <div class="container">
+    <SectionHead eyebrow={apoio.eyebrow} title={apoio.title} titleId="apoio-title" lead={apoio.lead} />
+    <ul class="apoio__grid">
+      {apoio.items.map((item) => (
+        <li class="card apoio__card">
+          <h3 class="title">{item.title}</h3>
+          <p class="muted">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .apoio__grid {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .apoio__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: clamp(11rem, 16vw, 14rem);
+  }
+  .apoio__card p {
+    text-wrap: pretty;
+  }
+  @media (min-width: 40rem) {
+    .apoio__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 62rem) {
+    .apoio__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

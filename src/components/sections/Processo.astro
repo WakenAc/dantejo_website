@@ -1,0 +1,67 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { processo } from '../../data/content';
+---
+<section id={processo.id} class="section" aria-labelledby="processo-title">
+  <div class="container">
+    <SectionHead eyebrow={processo.eyebrow} title={processo.title} titleId="processo-title" />
+    <ol class="steps">
+      {processo.steps.map((s) => (
+        <li class="rule-top">
+          <p class="figure steps__index" aria-hidden="true">{s.index}</p>
+          <h3 class="title steps__title">{s.title}</h3>
+          <p class="muted steps__text">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="closing">
+      <p class="display-m closing__text">{processo.closing}</p>
+      <a class="btn btn--solid btn--lg" href={processo.cta.href}>{processo.cta.label}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .steps__index {
+    color: var(--ghost);
+  }
+  .steps__title {
+    margin-top: 1.5rem;
+  }
+  .steps__text {
+    margin-top: 0.5rem;
+    text-wrap: pretty;
+  }
+  .closing {
+    display: grid;
+    gap: 2rem;
+    justify-items: start;
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+  .closing__text {
+    max-width: 30ch;
+  }
+  @media (max-width: 29.99rem) {
+    .closing .btn {
+      width: 100%;
+    }
+  }
+  @media (min-width: 60rem) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .closing {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 3rem;
+    }
+  }
+</style>

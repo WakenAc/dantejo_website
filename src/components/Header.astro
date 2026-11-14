@@ -1,0 +1,266 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-dantejo-prime.png';
+import { site } from '../data/site';
+import { nav } from '../data/content';
+import { url } from '../lib/paths';
+
+// Fora da página inicial (ex.: 404) as âncoras têm de apontar para a página inicial.
+const strip = (p: string) => p.replace(/\/+$/, '');
+const isHome = strip(Astro.url.pathname) === strip(url('/'));
+const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
+---
+<div class="utility theme-ink">
+  <div class="container utility__inner">
+    <p class="utility__licence">{nav.utility.licence}</p>
+    <p class="utility__links">
+      <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+      <a href={site.mainSite.url} rel="noopener" aria-label={nav.utility.mainSiteLabel}>{site.mainSite.label} ↗</a>
+    </p>
+  </div>
+</div>
+<header class="bar">
+  <div class="container bar__inner">
+    <a class="bar__logo" href={href('#topo')} aria-label={nav.homeLabel}>
+      <Image src={logo} alt={site.name} height={30} loading="eager" densities={[1, 2, 3]} />
+    </a>
+    <nav class="bar__nav" aria-label={nav.sectionsLabel}>
+      <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" data-toggle>
+        <span>{nav.menuLabel}</span><span class="bar__glyph" aria-hidden="true"></span>
+      </button>
+      <ul class="bar__list" id="nav-panel">
+        {nav.items.map((item) => <li><a class="bar__link" href={href(item.href)}>{item.label}</a></li>)}
+        <li class="bar__cta-item"><a class="btn btn--solid btn--sm bar__cta" href={href(nav.cta.href)}>{nav.cta.label}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .utility {
+    min-height: 2.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .utility__inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 2.25rem;
+    gap: 1.5rem;
+  }
+  .utility__licence {
+    display: none;
+    margin-right: auto;
+    color: var(--text-muted);
+  }
+  .utility__links {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .utility a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    text-decoration: none;
+  }
+  .utility a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-rule);
+    text-underline-offset: 0.25em;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: rgb(245 245 243 / 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .bar__logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .bar__logo :global(img) {
+    height: 24px;
+    width: auto;
+  }
+  .bar__nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .bar__list {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* Painel do menu: só existe enquanto a navegação está recolhida. */
+  @media not all and (min-width: 70rem) {
+    .bar__list.is-open {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: 0.5rem var(--gutter) 1.5rem;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      max-height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+    }
+    .bar__list.is-open li {
+      border-top: 1px solid var(--line);
+    }
+    .bar__list.is-open li:first-child {
+      border-top: 0;
+    }
+    .bar__list.is-open .bar__link {
+      display: block;
+      padding-block: 1rem;
+      font-family: var(--font-display);
+      font-size: var(--fs-display-s);
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      font-weight: 400;
+    }
+    .bar__list.is-open .bar__cta-item {
+      padding-top: 1.25rem;
+    }
+    .bar__list.is-open .bar__cta {
+      width: 100%;
+    }
+  }
+
+  .bar__link {
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+    transition: text-decoration-color 0.2s var(--ease);
+  }
+  .bar__link:hover {
+    text-decoration-color: var(--accent-rule);
+  }
+
+  .bar__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 0 0 0.75rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bar__glyph {
+    position: relative;
+    width: 1.25rem;
+    height: 0.625rem;
+  }
+  .bar__glyph::before,
+  .bar__glyph::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition:
+      transform 0.25s var(--ease),
+      top 0.25s var(--ease);
+  }
+  .bar__glyph::before {
+    top: 0;
+  }
+  .bar__glyph::after {
+    top: calc(100% - 2px);
+  }
+  .bar__toggle[aria-expanded='true'] .bar__glyph::before {
+    top: calc(50% - 1px);
+    transform: rotate(45deg);
+  }
+  .bar__toggle[aria-expanded='true'] .bar__glyph::after {
+    top: calc(50% - 1px);
+    transform: rotate(-45deg);
+  }
+
+  @media (min-width: 40rem) {
+    .utility__licence {
+      display: block;
+    }
+  }
+  @media (min-width: 62rem) {
+    .bar__logo :global(img) {
+      height: 30px;
+    }
+  }
+  /* A navegação completa só cabe numa linha a partir de 70rem. */
+  @media (min-width: 70rem) {
+    .bar__inner {
+      gap: 2rem;
+    }
+    .bar__toggle {
+      display: none;
+    }
+    .bar__list {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .bar__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      white-space: nowrap;
+    }
+    .bar__cta {
+      white-space: nowrap;
+    }
+    .bar__cta-item {
+      margin-left: 0.5rem;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-toggle]');
+  const panel = document.getElementById('nav-panel');
+  if (toggle && panel) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    panel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    // Clique fora do cabeçalho fecha o menu.
+    document.addEventListener('click', (e) => {
+      if (toggle.getAttribute('aria-expanded') === 'true' && !(e.target as HTMLElement).closest('.bar')) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import logoClaro from '../assets/logo-dantejo-prime-claro.png';
+import { site } from '../data/site';
+import { footer } from '../data/content';
+
+const year = new Date().getFullYear();
+---
+<footer class="foot theme-ink">
+  <div class="container">
+    <div class="foot__brand">
+      <Image src={logoClaro} alt={site.name} height={32} densities={[1, 2, 3]} loading="lazy" class="foot__logo" />
+      <p class="display-s foot__tagline">{footer.tagline}</p>
+    </div>
+
+    <div class="foot__cols">
+      <div>
+        <p class="eyebrow">{footer.columns.contacts}</p>
+        <address class="foot__address">
+          <span>{site.address.street}</span>
+          <span>{site.address.postalCode} {site.address.locality}</span>
+          <a class="link" href={site.address.mapsUrl}>{footer.mapLabel}</a>
+          <a class="foot__plain" href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+          <a class="foot__plain" href={`mailto:${site.email}`}>{site.email}</a>
+        </address>
+      </div>
+      <div>
+        <p class="eyebrow">{footer.columns.company}</p>
+        <ul class="foot__list">
+          {footer.company.map((l) => <li><a class="foot__plain" href={site.links[l.key as keyof typeof site.links]}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow">{footer.columns.legal}</p>
+        <ul class="foot__list">
+          {footer.legal.map((l) => <li><a class="foot__plain" href={site.links[l.key as keyof typeof site.links]}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot__bottom small">
+      <p>© {year} {footer.rights}</p>
+      <p>{footer.licence}</p>
+      <ul class="foot__social" aria-label={footer.socialLabel}>
+        {site.social.map((s) => <li><a class="foot__plain" href={s.url} rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding-block: clamp(3.5rem, 7vw, 6rem) 2rem;
+  }
+  .foot__brand {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .foot__brand :global(.foot__logo) {
+    height: 32px;
+    width: auto;
+  }
+  .foot__tagline {
+    max-width: 28ch;
+  }
+  .foot__cols {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+  }
+  .foot__cols .eyebrow {
+    margin-bottom: 1.25rem;
+  }
+  .foot__address {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    font-style: normal;
+    line-height: 1.5;
+  }
+  .foot__list {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .foot__plain,
+  .foot__address .link {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+  .foot__plain {
+    text-decoration: none;
+  }
+  .foot__plain:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-rule);
+    text-underline-offset: 0.25em;
+  }
+  .foot__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+  }
+  .foot__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 47.99rem) {
+    .foot__social {
+      margin-left: 0;
+      width: 100%;
+    }
+    /* Espaço para a barra fixa inferior em ecrãs pequenos */
+    .foot {
+      padding-bottom: 6rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .foot__cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

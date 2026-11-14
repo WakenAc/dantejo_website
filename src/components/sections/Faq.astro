@@ -1,0 +1,46 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { faq } from '../../data/content';
+---
+<section id={faq.id} class="panel" aria-labelledby="faq-title">
+  <div class="container faq">
+    <div class="faq__head">
+      <SectionHead eyebrow={faq.eyebrow} title={faq.title} titleId="faq-title" size="m" />
+    </div>
+    <div class="faq__list">
+      {faq.items.map((item, i) => (
+        <details class="acc" open={i === 0}>
+          <summary>
+            <h3 class="title">{item.q}</h3>
+            <span class="acc__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="acc__body"><p>{item.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 2rem;
+  }
+  .faq__head :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .faq__list :global(.acc__body p) {
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .faq {
+      grid-template-columns: 4fr 8fr;
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+    .faq__head {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>

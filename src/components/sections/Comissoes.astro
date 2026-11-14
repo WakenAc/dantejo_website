@@ -1,0 +1,413 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { comissoes as c } from '../../data/content';
+
+const blocks = [c.trimestre, c.ano, c.incentivos];
+---
+<section id={c.id} class="section theme-ink comissoes" aria-labelledby="comissoes-title">
+  <div class="container">
+    <SectionHead eyebrow={c.eyebrow} title={c.title} titleId="comissoes-title" lead={c.lead} />
+
+    <div class="layout">
+      <nav class="index" aria-label={c.indexLabel}>
+        <ol class="index__list">
+          {blocks.map((b, i) => (
+            <li>
+              <a class="index__link" href={`#${b.id}`} aria-current={i === 0 ? 'true' : undefined} data-spy={b.id}>
+                <span class="index__num">{b.index}</span>
+                <span class="index__label display-m">{b.navLabel}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="blocks">
+        <div id={c.trimestre.id} class="block rule-top" data-block>
+          <p class="block__index small">{c.trimestre.index}</p>
+          <h3 class="display-m">{c.trimestre.title}</h3>
+          <p class="lead block__intro">{c.trimestre.intro}</p>
+          <ol class="stairs" data-stairs>
+            {c.trimestre.tiers.map((t, i) => (
+              <li class={`step step--${i + 1}`}>
+                <p class="figure step__value">{t.value}</p>
+                <div class="step__body">
+                  <p class="title">{t.range}</p>
+                  <p class="small">{t.note}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul class="notes">
+            {c.trimestre.footnotes.map((f) => <li class="small muted">{f}</li>)}
+          </ul>
+        </div>
+
+        <div id={c.ano.id} class="block rule-top" data-block>
+          <p class="block__index small">{c.ano.index}</p>
+          <h3 class="display-m">{c.ano.title}</h3>
+          <div class="year">
+            <div class="year__main">
+              <p class="figure year__value">{c.ano.figure.value}</p>
+              <p class="title year__label">{c.ano.figure.label}</p>
+              <p class="lead year__text">{c.ano.text}</p>
+            </div>
+            <div class="year__fees">
+              <h4 class="eyebrow">{c.ano.feesLabel}</h4>
+              <ul class="fees">
+                {c.ano.fees.map((f) => (
+                  <li class="rule-top">
+                    <p class="display-m fee__value">{f.value}</p>
+                    <p class="muted">{f.label}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id={c.incentivos.id} class="block rule-top" data-block>
+          <p class="block__index small">{c.incentivos.index}</p>
+          <h3 class="display-m">{c.incentivos.title}</h3>
+          <p class="lead block__intro">{c.incentivos.intro}</p>
+
+          <h4 class="eyebrow sub">{c.incentivos.recruitmentLabel}</h4>
+          <ol class="levels">
+            {c.incentivos.recruitment.map((r) => (
+              <li class="level rule-top">
+                <p class="figure level__value">{r.value}</p>
+                <div>
+                  <p class="level__name">{r.level}</p>
+                  <p class="muted level__text">{r.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <ul class="extras">
+            {c.incentivos.extras.map((x) => (
+              <li class="extra">
+                <p class="display-m extra__value">{x.value}</p>
+                <h4 class="title extra__title">{x.title}</h4>
+                <p class="extra__text">{x.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p class="cta"><a class="btn btn--peach btn--lg" href={c.cta.href}>{c.cta.label}</a><a class="btn btn--lg" href={c.ctaSecondary.href}>{c.ctaSecondary.label}</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    gap: clamp(4rem, 8vw, 7rem);
+  }
+  .blocks {
+    display: grid;
+    gap: clamp(4rem, 8vw, 7rem);
+    min-width: 0;
+  }
+  .block > .display-m {
+    margin-top: 0.75rem;
+  }
+  .block__index {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .block__intro {
+    margin-top: 1.25rem;
+  }
+
+  /* Índice lateral: só a partir de 62rem */
+  .index {
+    display: none;
+  }
+  .index__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .index__link {
+    display: block;
+    min-height: 2.75rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid transparent;
+    color: var(--ghost);
+    text-decoration: none;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .index__link:hover,
+  .index__link[aria-current] {
+    color: var(--text);
+  }
+  .index__link[aria-current] {
+    border-left-color: var(--peach);
+  }
+  .index__num {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .index__link[aria-current] .index__num {
+    color: var(--text);
+  }
+  .index__label {
+    display: block;
+    color: inherit;
+  }
+
+  /* Escadaria */
+  .stairs {
+    list-style: none;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    clip-path: inset(0);
+    transition: clip-path 700ms var(--ease);
+  }
+  .step--1 {
+    width: 76%;
+    background: var(--ink-2);
+  }
+  .step--2 {
+    width: 88%;
+    background: var(--ink-3);
+    transition-delay: 120ms;
+  }
+  .step--3 {
+    width: 100%;
+    background: var(--peach);
+    transition-delay: 240ms;
+  }
+  .step__value {
+    font-size: 3.5rem;
+    color: var(--peach);
+  }
+  .step--3 .step__value {
+    color: var(--ink);
+  }
+  .step__body {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--text);
+  }
+  .step--3 .step__body {
+    color: var(--ink);
+  }
+  .stairs--armed .step {
+    clip-path: inset(100% 0 0 0);
+    transition: none;
+  }
+  .notes {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    max-width: var(--measure);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  /* Ano */
+  .year {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .year__value {
+    font-size: clamp(5rem, 13vw, 10.5rem);
+    color: var(--peach);
+  }
+  .year__label {
+    margin-top: 1rem;
+  }
+  .year__text {
+    margin-top: 1.5rem;
+  }
+  .fees {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .fee__value {
+    color: var(--peach);
+  }
+
+  /* Incentivos */
+  .sub {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .levels {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .level {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem 1.5rem;
+    align-items: start;
+  }
+  .level__value {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--peach);
+  }
+  .level__name {
+    font-weight: 700;
+    font-size: var(--fs-small);
+    letter-spacing: 0.02em;
+  }
+  .level__text {
+    margin-top: 0.25rem;
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+  .extras {
+    list-style: none;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .extra {
+    background: var(--ink-2);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    min-width: 0;
+  }
+  .extra__value {
+    color: var(--peach);
+    overflow-wrap: anywhere;
+  }
+  .extra__title {
+    margin-top: 1rem;
+  }
+  .extra__text {
+    margin-top: 0.5rem;
+    color: var(--text);
+  }
+
+  .cta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  @media (min-width: 30rem) {
+    .cta {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .level {
+      grid-template-columns: 9rem 1fr;
+    }
+    .extras {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 48rem) {
+    /* Três degraus iguais em largura; o número escala com a largura da escada. */
+    .stairs {
+      container-type: inline-size;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: end;
+    }
+    .step__value {
+      font-size: clamp(2.75rem, 5vw, 5.5rem);
+      font-size: clamp(2.75rem, 8.5cqi, 5.5rem);
+    }
+    .step--1,
+    .step--2,
+    .step--3 {
+      width: auto;
+    }
+    .step--1 {
+      min-height: 15rem;
+    }
+    .step--2 {
+      min-height: 21rem;
+    }
+    .step--3 {
+      min-height: 27rem;
+    }
+    .year {
+      grid-template-columns: 7fr 5fr;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+    .index {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+    .block__index {
+      display: none;
+    }
+    .block > .display-m {
+      margin-top: 0;
+    }
+  }
+</style>
+
+<script>
+  const spy = document.querySelectorAll<HTMLElement>('.comissoes [data-spy]');
+  const blocks = document.querySelectorAll<HTMLElement>('.comissoes [data-block]');
+  if ('IntersectionObserver' in window) {
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          spy.forEach((a) => {
+            if (a.dataset.spy === e.target.id) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          });
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    );
+    blocks.forEach((b) => spyObserver.observe(b));
+
+    const stairs = document.querySelector<HTMLElement>('.comissoes [data-stairs]');
+    if (stairs && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stairs.classList.add('stairs--armed');
+      const reveal = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          stairs.classList.remove('stairs--armed');
+          reveal.disconnect();
+        },
+        { threshold: 0.25 },
+      );
+      reveal.observe(stairs);
+    }
+  }
+</script>

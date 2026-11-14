@@ -1,0 +1,8 @@
+---
+import type { Segment } from '../data/content';
+interface Props {
+  segments: Segment[];
+}
+const { segments } = Astro.props;
+---
+{segments.map((s) => <span class={s.tone === 'ghost' ? 'ghost' : undefined}>{s.text}</span>)}

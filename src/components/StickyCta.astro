@@ -1,0 +1,73 @@
+---
+import { site } from '../data/site';
+import { nav } from '../data/content';
+import { url } from '../lib/paths';
+
+const strip = (p: string) => p.replace(/\/+$/, '');
+const isHome = strip(Astro.url.pathname) === strip(url('/'));
+const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
+---
+<div class="sticky" data-sticky-cta hidden>
+  <a class="btn btn--peach sticky__main" href={href(nav.stickyCta.href)}>{nav.stickyCta.label}</a>
+  <a class="btn sticky__call" href={`tel:${site.phone.e164}`} aria-label={nav.stickyCta.callLabel}>{nav.stickyCta.call}</a>
+</div>
+
+<style is:global>
+  /* A barra fixa inferior não pode tapar o elemento que o foco faz deslizar para a vista. */
+  @media not all and (min-width: 48rem) {
+    html {
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
+</style>
+
+<style>
+  .sticky {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--ink);
+    --text: #f3f6f5;
+    --btn-hover-text: var(--ink);
+    --focus: var(--peach);
+  }
+  .sticky[hidden] {
+    display: none;
+  }
+  .sticky__main {
+    flex: 1 1 auto;
+  }
+  .sticky__call {
+    flex: none;
+  }
+  @media (min-width: 48rem) {
+    .sticky {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
+  const hero = document.getElementById('topo');
+  const form = document.getElementById('candidatura');
+  if (bar && hero && form && 'IntersectionObserver' in window) {
+    let heroGone = false;
+    let formReached = false;
+    const update = () => {
+      bar.hidden = !(heroGone && !formReached);
+    };
+    new IntersectionObserver(([e]) => {
+      heroGone = !e.isIntersecting;
+      update();
+    }).observe(hero);
+    // Fica escondida enquanto o formulário está à vista e também depois dele (rodapé).
+    new IntersectionObserver(([e]) => {
+      formReached = e.isIntersecting || e.boundingClientRect.top < 0;
+      update();
+    }).observe(form);
+  }
+</script>

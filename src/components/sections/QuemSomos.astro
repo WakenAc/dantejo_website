@@ -1,0 +1,77 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { quemSomos } from '../../data/content';
+import { site } from '../../data/site';
+---
+<section id={quemSomos.id} class="panel" aria-labelledby="quem-somos-title">
+  <div class="container">
+    <div class="about">
+      <SectionHead eyebrow={quemSomos.eyebrow} title={quemSomos.title} titleId="quem-somos-title" size="m" />
+      <div class="about__body">
+        <p class="lead about__lead">{quemSomos.paragraphs[0]}</p>
+        {quemSomos.paragraphs.slice(1).map((p) => <p class="muted measure about__p">{p}</p>)}
+        <p class="about__links">
+          {quemSomos.links.map((l) => (
+            <a class="link about__link" href={site.links[l.key as keyof typeof site.links]}>{l.label}</a>
+          ))}
+        </p>
+      </div>
+    </div>
+    <ul class="pillars">
+      {quemSomos.pillars.map((p) => (
+        <li class="rule-top">
+          <h3 class="title">{p.title}</h3>
+          <p class="muted pillars__text">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: 2rem;
+  }
+  .about :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .about__lead {
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  .about__p {
+    margin-top: 1.5rem;
+    text-wrap: pretty;
+  }
+  .about__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin-top: 1.5rem;
+  }
+  .about__link {
+    padding-block: 0.5rem;
+  }
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    list-style: none;
+    margin: clamp(3rem, 6vw, 5rem) 0 0;
+    padding: 0;
+  }
+  .pillars__text {
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .about {
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+    .pillars {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import { Picture } from 'astro:assets';
+import SectionHead from '../SectionHead.astro';
+import { modelo } from '../../data/content';
+import escritorio from '../../assets/escritorio-dantejo-prime.jpg';
+---
+<section id={modelo.id} class="section" aria-labelledby="modelo-title">
+  <div class="container modelo">
+    <div class="modelo__media">
+      <Picture
+        src={escritorio}
+        formats={['avif', 'webp']}
+        widths={[360, 540, 720, 849]}
+        sizes="(min-width: 60rem) 38vw, 100vw"
+        alt={modelo.imageAlt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="modelo__body">
+      <SectionHead eyebrow={modelo.eyebrow} title={modelo.title} titleId="modelo-title" />
+      <ul class="modelo__items">
+        {modelo.items.map((item) => (
+          <li class="rule-top">
+            <h3 class="title">{item.title}</h3>
+            <p class="muted">{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .modelo {
+    display: grid;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  /* Em ecrã estreito o título vem primeiro, depois a imagem, depois os itens. */
+  .modelo__body {
+    display: contents;
+  }
+  .modelo__media {
+    order: 2;
+  }
+  .modelo__media :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .modelo__items {
+    order: 3;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .modelo__items h3 {
+    margin-bottom: 0.75rem;
+  }
+  .modelo :global(.section-head) {
+    order: 1;
+    margin-bottom: 0;
+  }
+  @media (min-width: 40rem) {
+    .modelo__items {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 60rem) {
+    .modelo {
+      grid-template-columns: 5fr 7fr;
+    }
+    .modelo__body {
+      display: block;
+    }
+    .modelo__media {
+      order: 0;
+    }
+    .modelo__media :global(img) {
+      aspect-ratio: auto;
+    }
+    .modelo :global(.section-head) {
+      margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    }
+  }
+</style>

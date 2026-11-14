@@ -1,0 +1,283 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { candidatura } from '../../data/content';
+import { site } from '../../data/site';
+
+const { form } = candidatura;
+const f = form.fields;
+const endpoint = site.form.endpoint;
+const a = site.address;
+const phoneHref = `tel:${site.phone.e164}`;
+const mailHref = `mailto:${site.email}`;
+// Valor por omissão no servidor; o script pode voltar a escrevê-lo.
+const origem = new URL(Astro.url.pathname, Astro.site).href;
+const optional = `(${form.optional})`;
+---
+<section id={candidatura.id} class="section candidatura" aria-labelledby="candidatura-title">
+  <div class="container candidatura__grid">
+    <div class="candidatura__head">
+      <SectionHead eyebrow={candidatura.eyebrow} title={candidatura.title} titleId="candidatura-title" lead={candidatura.lead} size="m" />
+    </div>
+
+    <div class="card candidatura__card">
+      <form
+        id="form-candidatura"
+        method="post"
+        action={endpoint || undefined}
+        data-endpoint={endpoint}
+        data-msg-validation={form.errorValidation}
+        data-msg-send={form.errorSend}
+        data-msg-not-configured={form.errorNotConfigured}
+        data-label-submit={form.submit}
+        data-label-submitting={form.submitting}
+      >
+        <h3 class="display-s">{form.title}</h3>
+        <p class="small muted candidatura__req">{form.requiredNote}</p>
+
+        <div class="candidatura__fields">
+          <div class="field">
+            <label for="f-nome">{f.nome.label}<span aria-hidden="true">{' *'}</span></label>
+            <input id="f-nome" name="nome" type="text" required autocomplete="name" maxlength="100" />
+            <p id="e-nome" class="field__error small" hidden>{f.nome.error}</p>
+          </div>
+
+          <div class="field">
+            <label for="f-telemovel">{f.telemovel.label}<span aria-hidden="true">{' *'}</span></label>
+            <input id="f-telemovel" name="telemovel" type="tel" required autocomplete="tel" inputmode="tel" maxlength="20" aria-describedby="h-telemovel" />
+            <p id="h-telemovel" class="field__hint small muted">{f.telemovel.hint}</p>
+            <p id="e-telemovel" class="field__error small" hidden>{f.telemovel.error}</p>
+          </div>
+
+          <div class="field">
+            <label for="f-email">{f.email.label}<span aria-hidden="true">{' *'}</span></label>
+            <input id="f-email" name="email" type="email" required autocomplete="email" maxlength="150" />
+            <p id="e-email" class="field__error small" hidden>{f.email.error}</p>
+          </div>
+
+          <div class="field">
+            <label for="f-experiencia">{f.experiencia.label}<span aria-hidden="true">{' *'}</span></label>
+            <select id="f-experiencia" name="experiencia" required>
+              <option value="" disabled selected>{f.experiencia.placeholder}</option>
+              {f.experiencia.options.map((o) => <option value={o}>{o}</option>)}
+            </select>
+            <p id="e-experiencia" class="field__error small" hidden>{f.experiencia.error}</p>
+          </div>
+
+          <div class="field">
+            <label for="f-agencia">{f.agencia.label}{' '}<span class="muted">{optional}</span></label>
+            <input id="f-agencia" name="agencia" type="text" autocomplete="organization" maxlength="100" />
+          </div>
+
+          <div class="field">
+            <label for="f-zona">{f.zona.label}{' '}<span class="muted">{optional}</span></label>
+            <input id="f-zona" name="zona" type="text" maxlength="100" placeholder={f.zona.placeholder} />
+          </div>
+
+          <div class="field field--wide">
+            <label for="f-faturacao">{f.faturacao.label}{' '}<span class="muted">{optional}</span></label>
+            <select id="f-faturacao" name="faturacao">
+              <option value="" selected>{f.faturacao.placeholder}</option>
+              {f.faturacao.options.map((o) => <option value={o}>{o}</option>)}
+            </select>
+          </div>
+
+          <div class="field field--wide">
+            <label for="f-mensagem">{f.mensagem.label}{' '}<span class="muted">{optional}</span></label>
+            <textarea id="f-mensagem" name="mensagem" rows="4" maxlength="1500" placeholder={f.mensagem.placeholder}></textarea>
+          </div>
+
+          <div class="field field--wide">
+            <div class="check">
+              <input id="f-consentimento" name="consentimento" type="checkbox" value="sim" required />
+              <label for="f-consentimento">{f.consentimento.before}<a class="link" href={site.links.privacidade} target="_blank" rel="noopener">{f.consentimento.link}</a>{f.consentimento.after}<span aria-hidden="true">{' *'}</span></label>
+            </div>
+            <p id="e-consentimento" class="field__error small" hidden>{f.consentimento.error}</p>
+          </div>
+        </div>
+
+        <div class="visually-hidden" aria-hidden="true">
+          <input type="text" name="hp_extra" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="origem" value={origem} />
+        <input type="hidden" name="utm_source" value="" />
+        <input type="hidden" name="utm_medium" value="" />
+        <input type="hidden" name="utm_campaign" value="" />
+        <input type="hidden" name="referrer" value="" />
+        <input type="hidden" name="tempo" value="" />
+        <input type="hidden" name="ajax" value="" />
+
+        <p class="small muted candidatura__privacy">{form.privacyNote}</p>
+        <button type="submit" class="btn btn--solid btn--pill btn--lg candidatura__submit">{form.submit}</button>
+        <p class="candidatura__status small" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="candidatura__success" tabindex="-1" role="region" aria-labelledby="candidatura-sucesso-title" hidden>
+        <h3 id="candidatura-sucesso-title" class="display-m">{form.success.title}</h3>
+        <p class="lead">{form.success.text}</p>
+      </div>
+    </div>
+
+    <!-- Depois do formulário no DOM: em telemóvel o formulário aparece primeiro. -->
+    <div class="candidatura__aside">
+      <h3 class="title">{candidatura.contactsTitle}</h3>
+      <dl class="candidatura__contacts">
+        <div class="rule-top candidatura__row">
+          <dt class="small muted">{candidatura.contacts.phone}</dt>
+          <dd><a href={phoneHref}>{site.phone.display}</a></dd>
+        </div>
+        <div class="rule-top candidatura__row">
+          <dt class="small muted">{candidatura.contacts.email}</dt>
+          <dd><a href={mailHref}>{site.email}</a></dd>
+        </div>
+        <div class="rule-top candidatura__row">
+          <dt class="small muted">{candidatura.contacts.address}</dt>
+          <dd><a href={a.mapsUrl} target="_blank" rel="noopener">{`${a.street}, ${a.postalCode} ${a.locality}`}</a></dd>
+        </div>
+      </dl>
+      <p class="display-s candidatura__reassurance">{candidatura.reassurance}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/candidatura';
+</script>
+
+<style>
+  .candidatura {
+    --danger: #a4301f;
+  }
+  .candidatura__grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 3.5rem) clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .candidatura__head :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .candidatura__contacts {
+    margin-top: 1.25rem;
+    max-width: 32rem;
+  }
+  .candidatura__row {
+    display: grid;
+    gap: 0;
+    padding-block: 0.75rem 0.5rem;
+  }
+  .candidatura__row a {
+    display: inline-block;
+    padding-block: 0.375rem;
+  }
+  .candidatura__reassurance {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--accent-rule);
+    max-width: 32rem;
+    text-wrap: pretty;
+  }
+  .candidatura__req {
+    margin-top: 0.5rem;
+  }
+  .candidatura__fields {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.375rem;
+    align-content: start;
+  }
+  .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .field input:not([type='checkbox']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--ink-3);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field__hint,
+  .field__error {
+    margin: 0;
+  }
+  .field__error {
+    color: var(--danger);
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .check {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .check input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+  .check label {
+    font-weight: 400;
+    font-size: 0.9375rem;
+  }
+  .candidatura__privacy {
+    margin-top: 1.5rem;
+  }
+  .candidatura__submit {
+    width: 100%;
+    margin-top: 1.25rem;
+  }
+  .candidatura__status {
+    min-height: 1.5em;
+    margin-top: 1rem;
+  }
+  .candidatura__success:focus {
+    outline: none;
+  }
+  .candidatura__success:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+  .candidatura__success .lead {
+    margin-top: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .candidatura__fields {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem 1.5rem;
+    }
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+    .candidatura__submit {
+      width: auto;
+    }
+  }
+  @media (min-width: 62rem) {
+    .candidatura__grid {
+      grid-template-columns: 5fr 7fr;
+      grid-template-rows: auto 1fr;
+    }
+    .candidatura__head {
+      grid-area: 1 / 1;
+    }
+    .candidatura__aside {
+      grid-area: 2 / 1;
+    }
+    .candidatura__card {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+</style>

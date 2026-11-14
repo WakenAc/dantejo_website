@@ -1,0 +1,48 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+import JsonLd from '../components/JsonLd.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyCta from '../components/StickyCta.astro';
+import { site } from '../data/site';
+import { nav } from '../data/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  structuredData?: boolean;
+}
+const { title, description, noindex = false, structuredData = false } = Astro.props;
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-sora" preload />
+    <Font cssVariable="--font-inter" preload />
+    <Seo title={title} description={description} noindex={noindex} />
+    {structuredData && <JsonLd />}
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">{nav.skip}</a>
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+    <StickyCta />
+  </body>
+</html>
+
+<style is:global>
+  /* Cabeçalho mais baixo enquanto a navegação está recolhida (ver Header.astro). */
+  @media not all and (min-width: 70rem) {
+    :root {
+      --header-h: 3.75rem;
+    }
+  }
+</style>

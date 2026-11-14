@@ -1,0 +1,35 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { segmentos } from '../../data/content';
+---
+<section id={segmentos.id} class="section" aria-labelledby="segmentos-title">
+  <div class="container">
+    <SectionHead eyebrow={segmentos.eyebrow} title={segmentos.title} titleId="segmentos-title" lead={segmentos.lead} />
+    <div>
+      {segmentos.items.map((item, i) => (
+        <details class="acc acc--dim seg" name="segmentos" open={i === 0}>
+          <summary>
+            <h3 class="display-m">{item.title}</h3>
+            <span class="acc__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="acc__body seg__body">
+            <p>{item.text}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .seg > summary {
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .seg__body {
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+  }
+  .seg__body p {
+    text-wrap: pretty;
+  }
+</style>

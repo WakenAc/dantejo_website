@@ -1,0 +1,69 @@
+---
+import TwoTone from '../TwoTone.astro';
+import { hero } from '../../data/content';
+---
+<section id={hero.id} class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <p class="eyebrow">{hero.eyebrow}</p>
+    <h1 id="hero-title" class="display-xl hero__title"><TwoTone segments={hero.title} /></h1>
+    <p class="lead hero__lead">{hero.lead}</p>
+    <div class="hero__actions">
+      <a class="btn btn--solid btn--lg" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label}</a>
+      <a class="btn btn--lg" href={hero.ctaSecondary.href}>{hero.ctaSecondary.label}</a>
+    </div>
+    <p class="small muted hero__note">{hero.note}</p>
+    <ul class="hero__stats" aria-label={hero.statsLabel}>
+      {hero.stats.map((s) => (
+        <li class="stat"><strong class="stat__value">{s.value}</strong>{' '}<span class="stat__label">{s.label}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 8vw, 7rem);
+    padding-bottom: var(--section-y);
+  }
+  .hero__title {
+    margin-top: 1.5rem;
+  }
+  .hero__lead {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .hero__note {
+    margin-top: 1.25rem;
+  }
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1.5rem;
+    margin: clamp(3rem, 7vw, 6rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stat__value,
+  .stat__label {
+    display: block;
+  }
+  @media (max-width: 29.99rem) {
+    .hero__actions {
+      flex-direction: column;
+    }
+    .hero__actions .btn {
+      width: 100%;
+    }
+  }
+  @media (min-width: 60rem) {
+    .hero__stats {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,455 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { simulador as s } from '../../data/content';
+import { simular, saidas, eur, contactosPorDia, PERGUNTA_ATE, notaEscalao, faturacaoTrimestre } from '../../lib/simulador';
+
+const c = s.controls;
+const start = { salario: c.salario.initial, preco: c.preco.initial, split: c.split.initial };
+const result = simular(start);
+const out = saidas(result);
+const nota = notaEscalao(start.split, result.faturacao);
+const notaTexto = s.results.tierNotes[nota].replace('{q}', eur(faturacaoTrimestre(result)));
+const baseTexto = s.results.basis.replace('{split}', String(start.split));
+const fill = (v: number, r: { min: number; max: number }) => `${(((v - r.min) / (r.max - r.min)) * 100).toFixed(2)}%`;
+
+const funnel = [
+  { key: 'angariacoes', rows: [['angariacoesAno', 'ano'], ['angariacoesMes', 'mes'], ['carteira', 'carteira']] },
+  { key: 'reunioes', rows: [['reunioesAno', 'ano'], ['reunioesMes', 'mes'], ['reunioesSemana', 'semana']] },
+  { key: 'contactos', rows: [['contactosAno', 'ano'], ['contactosMes', 'mes'], ['contactosSemana', 'semana']] },
+] as const;
+---
+<section id={s.id} class="panel sim" aria-labelledby="simulador-title" data-sim data-summary={s.summary} data-basis={s.results.basis} data-notes={JSON.stringify(s.results.tierNotes)}>
+  <div class="container">
+    <SectionHead eyebrow={s.eyebrow} title={s.title} titleId="simulador-title" lead={s.lead} />
+
+    <div class="sim__grid">
+      <form class="controls" novalidate>
+        <fieldset disabled>
+          <legend class="eyebrow">{c.legend}</legend>
+
+          <div class="range">
+            <div class="range__row">
+              <label class="small range__label" for="sim-salario">{c.salario.label}</label>
+              <output class="display-s nowrap" aria-live="off" for="sim-salario" id="sim-salario-out">{eur(start.salario)}</output>
+            </div>
+            <input id="sim-salario" name="salario" type="range" min={c.salario.min} max={c.salario.max} step={c.salario.step} value={start.salario} aria-valuetext={eur(start.salario)} style={`--fill: ${fill(start.salario, c.salario)}`} />
+          </div>
+
+          <div class="range">
+            <div class="range__row">
+              <label class="small range__label" for="sim-preco">{c.preco.label}</label>
+              <output class="display-s nowrap" aria-live="off" for="sim-preco" id="sim-preco-out">{eur(start.preco)}</output>
+            </div>
+            <input id="sim-preco" name="preco" type="range" min={c.preco.min} max={c.preco.max} step={c.preco.step} value={start.preco} aria-valuetext={eur(start.preco)} style={`--fill: ${fill(start.preco, c.preco)}`} />
+          </div>
+
+          <fieldset class="split">
+            <legend class="small split__legend">{c.split.legend}</legend>
+            <div class="split__options">
+              {c.split.options.map((o) => (
+                <label class="tier">
+                  <input class="visually-hidden" type="radio" name="split" value={o.value} checked={o.value === start.split} />
+                  <span class="tier__box">
+                    <span class="display-s tier__label">{o.label}</span>
+                    <span class="small muted tier__hint">{o.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <details class="acc">
+          <summary><span class="title">{s.assumptions.title}</span><span class="acc__icon" aria-hidden="true"></span></summary>
+          <div class="acc__body">
+            <ul class="assumptions">
+              {s.assumptions.items.map((i) => <li class="small muted">{i}</li>)}
+            </ul>
+          </div>
+        </details>
+      </form>
+
+      <div class="theme-ink result">
+        <h3 class="eyebrow">{s.results.heading}</h3>
+        <p class="result__main">
+          <span class="figure result__figure" data-out="transacoesAno">{out.transacoesAno}</span>{' '}<span class="title">{s.results.transacoesAno}</span>
+        </p>
+        <p class="result__sub"><span data-out="transacoesMes">{out.transacoesMes}</span>{' '}{s.results.transacoesMes}</p>
+        <dl class="result__list">
+          <div class="rule-top result__row">
+            <dt>{s.results.ganho}</dt>
+            <dd class="display-s nowrap" data-out="ganho">{out.ganho}</dd>
+          </div>
+          <div class="rule-top result__row">
+            <dt>{s.results.total}<span class="small result__hint">{s.results.totalHint}</span></dt>
+            <dd class="display-s nowrap" data-out="totalAnual">{out.totalAnual}</dd>
+          </div>
+          <div class="rule-top result__row">
+            <dt>{s.results.faturacao}</dt>
+            <dd class="display-s nowrap" data-out="faturacao">{out.faturacao}</dd>
+          </div>
+        </dl>
+        <p class="small result__note" data-basis-out>{baseTexto}</p>
+        <p class={`small result__note${nota === 'abaixo70' ? ' result__note--warn' : ''}`} data-note-out>{notaTexto}</p>
+      </div>
+    </div>
+
+    <div class="funnel">
+      <h3 class="display-m">{s.funnel.heading}</h3>
+      <ul class="funnel__list">
+        {funnel.map((g) => (
+          <li class="rule-accent">
+            <h4 class="title">{s.funnel[g.key].title}</h4>
+            <ul class="funnel__lines">
+              {g.rows.map(([key, label]) => (
+                <li><span class="display-s nowrap" data-out={key}>{out[key]}</span>{' '}<span class="muted">{(s.funnel[g.key] as Record<string, string>)[label]}</span></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="closing">
+      <p class="display-m"><span data-out="contactosDia">{out.contactosDia}</span>{' '}{s.closing.suffix}{' '}<span class="ghost" data-question hidden={contactosPorDia(result) > PERGUNTA_ATE}>{s.closing.question}</span></p>
+      <div class="closing__cols">
+        <p>{s.credito.text}{' '}<span class="nowrap"><span class="display-s" data-out="creditoMensal">{out.creditoMensal}</span>{' '}{s.credito.suffix}</span></p>
+        <p class="muted">{s.pleno}</p>
+      </div>
+      <p class="closing__cta"><a class="btn btn--solid btn--lg" href={s.cta.href}>{s.cta.label}</a></p>
+      <p class="small muted closing__note">{s.disclaimer}</p>
+    </div>
+
+    <p class="visually-hidden" role="status" data-status></p>
+  </div>
+</section>
+
+<script>
+  import { simular, saidas, eur, contactosPorDia, PERGUNTA_ATE, notaEscalao, faturacaoTrimestre } from '../../lib/simulador';
+
+  const root = document.querySelector<HTMLElement>('[data-sim]');
+  const form = root?.querySelector<HTMLFormElement>('form');
+  if (root && form) {
+    // Sem JavaScript os controlos ficam desativados no HTML; ativam-se aqui.
+    form.querySelector('fieldset')?.removeAttribute('disabled');
+    const salario = form.querySelector<HTMLInputElement>('input[name="salario"]')!;
+    const preco = form.querySelector<HTMLInputElement>('input[name="preco"]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const question = root.querySelector<HTMLElement>('[data-question]');
+    const template = root.dataset.summary ?? '';
+    const basis = root.dataset.basis ?? '';
+    const notes: Record<string, string> = JSON.parse(root.dataset.notes ?? '{}');
+    const basisOut = root.querySelector<HTMLElement>('[data-basis-out]');
+    const noteOut = root.querySelector<HTMLElement>('[data-note-out]');
+    let timer: number | undefined;
+
+    const read = () => ({
+      salario: Number(salario.value),
+      preco: Number(preco.value),
+      split: Number(form.querySelector<HTMLInputElement>('input[name="split"]:checked')?.value),
+    });
+
+    const paint = (slider: HTMLInputElement) => {
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      slider.style.setProperty('--fill', `${((Number(slider.value) - min) / (max - min)) * 100}%`);
+      const text = eur(Number(slider.value));
+      slider.setAttribute('aria-valuetext', text);
+      const output = document.getElementById(`${slider.id}-out`);
+      if (output) output.textContent = text;
+    };
+
+    const update = () => {
+      const values = read();
+      const result = simular(values);
+      const out = saidas(result);
+      root.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => {
+        el.textContent = out[el.dataset.out ?? ''] ?? el.textContent;
+      });
+      // A pergunta final só faz sentido enquanto o número de contactos é exequível.
+      if (question) question.hidden = contactosPorDia(result) > PERGUNTA_ATE;
+      if (basisOut) basisOut.textContent = basis.replace('{split}', String(values.split));
+      if (noteOut) {
+        const chave = notaEscalao(values.split, result.faturacao);
+        noteOut.textContent = (notes[chave] ?? '').replace('{q}', eur(faturacaoTrimestre(result)));
+        noteOut.classList.toggle('result__note--warn', chave === 'abaixo70');
+      }
+      paint(salario);
+      paint(preco);
+      return { values, out };
+    };
+
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', update);
+    form.addEventListener('change', () => {
+      const { values, out } = update();
+      // O resumo para leitores de ecrã só é escrito quando o utilizador pára de mexer.
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        status.textContent = template
+          .replace('{salario}', eur(values.salario))
+          .replace('{transacoes}', out.transacoesAno)
+          .replace('{contactos}', out.contactosDia);
+      }, 700);
+    });
+    update();
+  }
+</script>
+
+<style>
+  .sim {
+    margin-top: var(--panel-inset);
+  }
+  .sim__grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .controls,
+  .result {
+    min-width: 0;
+  }
+  .controls legend.eyebrow {
+    padding: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Controlos de intervalo */
+  .range {
+    margin-top: 1.75rem;
+  }
+  .range__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .range__label {
+    flex: 1 1 12rem;
+    font-weight: 600;
+  }
+  .range input {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .range input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .range input::-webkit-slider-runnable-track {
+    height: 4px;
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(to right, var(--ink) var(--fill, 0%), transparent var(--fill, 0%)) center / 100% 4px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) center / 100% 2px no-repeat;
+  }
+  .range input::-moz-range-track {
+    height: 4px;
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(to right, var(--ink) var(--fill, 0%), transparent var(--fill, 0%)) center / 100% 4px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) center / 100% 2px no-repeat;
+  }
+  .range input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: calc((4px - 1.25rem) / 2);
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  .range input::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+
+  /* Escalão */
+  .split {
+    margin-top: 1.5rem;
+  }
+  .split__legend {
+    padding: 0;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+  .split__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .tier {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .tier__box {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: 1rem;
+    border: 1px solid var(--ink-3);
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .tier input:checked + .tier__box {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .tier input:checked + .tier__box .tier__hint {
+    color: var(--peach);
+  }
+  .tier input:focus-visible + .tier__box {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .controls .acc {
+    margin-top: 2rem;
+  }
+  .assumptions {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* Cartão de resultado */
+  .result {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .result__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin-top: 1.5rem;
+  }
+  .result__figure {
+    color: var(--peach);
+  }
+  .result__sub {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+  }
+  .result__list {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .result__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+  .result__row dt {
+    flex: 1 1 11rem;
+  }
+  .result__hint {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+  }
+  .result__row dd {
+    margin-left: auto;
+  }
+  .result__note {
+    margin-top: 1.25rem;
+    color: var(--text-muted);
+  }
+  .result__list + .result__note {
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+  }
+  .result__note--warn {
+    color: var(--peach);
+  }
+
+  /* Funil */
+  .funnel {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .funnel__list {
+    list-style: none;
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem 2rem;
+  }
+  .funnel__list > li {
+    min-width: 0;
+  }
+  .funnel__lines {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* Fecho */
+  .closing {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .closing__cols {
+    display: grid;
+    gap: 1.25rem 3rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    max-width: 62rem;
+  }
+  .closing__cta {
+    margin-top: 2rem;
+  }
+  .closing__note {
+    margin-top: 1.25rem;
+    max-width: var(--measure);
+  }
+
+  @media (forced-colors: active) {
+    .range input::-webkit-slider-thumb {
+      background: CanvasText;
+    }
+    .range input::-moz-range-thumb {
+      background: CanvasText;
+    }
+    .tier input:checked + .tier__box {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .funnel__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .closing__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 62rem) {
+    .sim__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+</style>

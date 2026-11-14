@@ -1,0 +1,35 @@
+---
+import { ctaBand } from '../../data/content';
+---
+<div class="panel cta-band">
+  <div class="container cta-band__inner">
+    <p class="display-m cta-band__text">{ctaBand.text}</p>
+    <a class="btn btn--solid btn--lg" href={ctaBand.cta.href}>{ctaBand.cta.label}</a>
+  </div>
+</div>
+
+<style>
+  .cta-band {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .cta-band__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2rem;
+  }
+  .cta-band__text {
+    max-width: 38ch;
+  }
+  @media (min-width: 48rem) {
+    .cta-band__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+    .cta-band__inner .btn {
+      flex: none;
+    }
+  }
+</style>

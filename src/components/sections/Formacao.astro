@@ -1,0 +1,58 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { formacao } from '../../data/content';
+---
+<section id={formacao.id} class="section" aria-labelledby="formacao-title">
+  <div class="container">
+    <SectionHead eyebrow={formacao.eyebrow} title={formacao.title} titleId="formacao-title" />
+    <ol class="courses">
+      {formacao.courses.map((c) => (
+        <li class="course rule-top">
+          <p class="course__index display-m" aria-hidden="true">{c.index}</p>
+          <h3 class="course__title display-s">{c.title}</h3>
+          <p class="course__text muted">{c.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .courses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .course {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0.75rem;
+    align-items: baseline;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .course__index {
+    color: var(--ghost);
+  }
+  .course__text {
+    grid-column: 1 / -1;
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .course {
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 1.5rem;
+    }
+    .course__index {
+      grid-column: 1 / span 2;
+    }
+    .course__title {
+      grid-column: 3 / span 4;
+    }
+    .course__text {
+      grid-column: 7 / span 6;
+    }
+  }
+</style>

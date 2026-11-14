@@ -1,0 +1,13 @@
+---
+import TwoTone from './TwoTone.astro';
+import type { Segment } from '../data/content';
+interface Props {
+  eyebrow: string;
+  title: Segment[];
+  titleId: string;
+  lead?: string;
+  size?: 'l' | 'm';
+}
+const { eyebrow, title, titleId, lead, size = 'l' } = Astro.props;
+---
+<div class="section-head"><p class="eyebrow">{eyebrow}</p><h2 id={titleId} class={size === 'm' ? 'display-m' : 'display-l'}><TwoTone segments={title} /></h2>{lead && <p class="lead">{lead}</p>}</div>
