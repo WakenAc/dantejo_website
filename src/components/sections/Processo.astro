@@ -1,6 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import SectionHead from '../SectionHead.astro';
 import { processo } from '../../data/content';
+import sala from '../../assets/sala-reunioes-dantejo-prime-setubal.jpg';
 ---
 <section id={processo.id} class="section" aria-labelledby="processo-title">
   <div class="container">
@@ -15,8 +17,21 @@ import { processo } from '../../data/content';
       ))}
     </ol>
     <div class="closing">
-      <p class="display-m closing__text">{processo.closing}</p>
-      <a class="btn btn--solid btn--lg" href={processo.cta.href}>{processo.cta.label}</a>
+      <div class="closing__media">
+        <Picture
+          src={sala}
+          formats={['avif', 'webp']}
+          widths={[360, 540, 720, 960, 1280, 1600]}
+          sizes="(min-width: 91.5rem) 628px, (min-width: 60rem) calc(45vw - 2rem), 90vw"
+          alt={processo.imageAlt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="closing__body">
+        <p class="display-m closing__text">{processo.closing}</p>
+        <a class="btn btn--solid btn--lg" href={processo.cta.href}>{processo.cta.label}</a>
+      </div>
     </div>
   </div>
 </section>
@@ -43,8 +58,19 @@ import { processo } from '../../data/content';
   .closing {
     display: grid;
     gap: 2rem;
-    justify-items: start;
     margin-top: clamp(3rem, 7vw, 6rem);
+  }
+  .closing__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .closing__body {
+    display: grid;
+    gap: 2rem;
+    justify-items: start;
   }
   .closing__text {
     max-width: 30ch;
@@ -59,9 +85,9 @@ import { processo } from '../../data/content';
       grid-template-columns: repeat(3, 1fr);
     }
     .closing {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-      gap: 3rem;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: clamp(2rem, 5vw, 4rem);
     }
   }
 </style>

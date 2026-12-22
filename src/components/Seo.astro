@@ -10,7 +10,7 @@ interface Props {
 const { title = site.seo.title, description = site.seo.description, noindex = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = absoluteUrl('/og-image.png', Astro.site!);
+const ogImage = absoluteUrl(site.seo.ogImage, Astro.site!);
 const ogTitle = title === site.seo.title ? site.seo.ogTitle : title;
 const ogDescription = description === site.seo.description ? site.seo.ogDescription : description;
 ---

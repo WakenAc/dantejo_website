@@ -9,6 +9,10 @@ const endpoint = site.form.endpoint;
 const a = site.address;
 const phoneHref = `tel:${site.phone.e164}`;
 const mailHref = `mailto:${site.email}`;
+const mailDirectHref = `mailto:${site.email}?subject=${encodeURIComponent(candidatura.direct.emailSubject)}`;
+const direct = candidatura.direct;
+const lead = endpoint ? candidatura.lead.form : candidatura.lead.direct;
+const address = `${a.street}, ${a.postalCode} ${a.locality}`;
 // Valor por omissão no servidor; o script pode voltar a escrevê-lo.
 const origem = new URL(Astro.url.pathname, Astro.site).href;
 const optional = `(${form.optional})`;
@@ -16,14 +20,16 @@ const optional = `(${form.optional})`;
 <section id={candidatura.id} class="section candidatura" aria-labelledby="candidatura-title">
   <div class="container candidatura__grid">
     <div class="candidatura__head">
-      <SectionHead eyebrow={candidatura.eyebrow} title={candidatura.title} titleId="candidatura-title" lead={candidatura.lead} size="m" />
+      <SectionHead eyebrow={candidatura.eyebrow} title={candidatura.title} titleId="candidatura-title" lead={lead} size="m" />
     </div>
 
     <div class="card candidatura__card">
+      {endpoint ? (
+      <>
       <form
         id="form-candidatura"
         method="post"
-        action={endpoint || undefined}
+        action={endpoint}
         data-endpoint={endpoint}
         data-msg-validation={form.errorValidation}
         data-msg-send={form.errorSend}
@@ -115,10 +121,33 @@ const optional = `(${form.optional})`;
         <h3 id="candidatura-sucesso-title" class="display-m">{form.success.title}</h3>
         <p class="lead">{form.success.text}</p>
       </div>
+      </>
+      ) : (
+      <div class="candidatura__direct">
+        <h3 class="display-s">{direct.title}</h3>
+        <p class="muted candidatura__direct-text">{direct.text}</p>
+        <dl class="candidatura__contacts candidatura__contacts--direct">
+          <div class="rule-top candidatura__row">
+            <dt class="small muted">{candidatura.contacts.phone}</dt>
+            <dd class="display-s"><a href={phoneHref}>{site.phone.display}</a></dd>
+          </div>
+          <div class="rule-top candidatura__row">
+            <dt class="small muted">{candidatura.contacts.email}</dt>
+            <dd class="display-s"><a href={mailDirectHref}>{site.email}</a></dd>
+          </div>
+          <div class="rule-top candidatura__row">
+            <dt class="small muted">{candidatura.contacts.address}</dt>
+            <dd><a href={a.mapsUrl} target="_blank" rel="noopener">{address}</a></dd>
+          </div>
+        </dl>
+      </div>
+      )}
     </div>
 
     <!-- Depois do formulário no DOM: em telemóvel o formulário aparece primeiro. -->
     <div class="candidatura__aside">
+      {endpoint && (
+      <>
       <h3 class="title">{candidatura.contactsTitle}</h3>
       <dl class="candidatura__contacts">
         <div class="rule-top candidatura__row">
@@ -131,10 +160,12 @@ const optional = `(${form.optional})`;
         </div>
         <div class="rule-top candidatura__row">
           <dt class="small muted">{candidatura.contacts.address}</dt>
-          <dd><a href={a.mapsUrl} target="_blank" rel="noopener">{`${a.street}, ${a.postalCode} ${a.locality}`}</a></dd>
+          <dd><a href={a.mapsUrl} target="_blank" rel="noopener">{address}</a></dd>
         </div>
       </dl>
-      <p class="display-s candidatura__reassurance">{candidatura.reassurance}</p>
+      </>
+      )}
+      <p class:list={['display-s candidatura__reassurance', { 'candidatura__reassurance--solo': !endpoint }]}>{candidatura.reassurance}</p>
     </div>
   </div>
 </section>
@@ -174,6 +205,21 @@ const optional = `(${form.optional})`;
     border-left: 2px solid var(--accent-rule);
     max-width: 32rem;
     text-wrap: pretty;
+  }
+  .candidatura__direct-text {
+    margin-top: 0.75rem;
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+  .candidatura__contacts--direct {
+    max-width: none;
+  }
+  .candidatura__contacts--direct dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .candidatura__reassurance--solo {
+    margin-top: 0;
   }
   .candidatura__req {
     margin-top: 0.5rem;

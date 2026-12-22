@@ -15,7 +15,7 @@ const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
     <p class="utility__licence">{nav.utility.licence}</p>
     <p class="utility__links">
       <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
-      <a href={site.mainSite.url} rel="noopener" aria-label={nav.utility.mainSiteLabel}>{site.mainSite.label} ↗</a>
+      <a href={site.mainSite.url} rel="noopener" aria-label={nav.utility.mainSiteLabel}>{nav.utility.mainSiteText}{' '}<span aria-hidden="true">↗</span></a>
     </p>
   </div>
 </div>
@@ -57,12 +57,16 @@ const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
   }
   .utility__links {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: 1.5rem;
   }
   .utility a {
     display: inline-flex;
     align-items: center;
+    gap: 0.3em;
     min-height: 2.25rem;
+    white-space: nowrap;
     text-decoration: none;
   }
   .utility a:hover {

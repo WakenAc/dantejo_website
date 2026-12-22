@@ -20,8 +20,23 @@ export interface Segment {
 const g = (text: string): Segment => ({ text, tone: 'ghost' });
 const k = (text: string): Segment => ({ text, tone: 'ink' });
 
-/** Espaços inseparáveis em valores ("15 000 €") para não partirem ao meio da linha. */
-const nb = (s: string) => s.replace(/(\d) (?=\d{3}\b)/g, '$1 ').replace(/(\d) (€|%)/g, '$1 $2');
+/** "A, B e C" */
+const lista = (items: readonly string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}` : (items[0] ?? '');
+
+/**
+ * Espaços inseparáveis em valores ("15 000 €") e, nos códigos postais ("2900-590"), um
+ * separador invisível depois do hífen (U+2060), para não partirem ao meio da linha. Não se usa
+ * o hífen inseparável (U+2011) porque as fontes do site não o têm.
+ */
+const nb = (s: string) =>
+  s
+    .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
+    .replace(/(\d) (€|%)/g, '$1\u00a0$2')
+    .replace(/\b(\d{4})-(\d{3})\b/g, '$1-\u2060$2');
+
+/** O formulário só aparece com o endereço do Apps Script; até lá, a candidatura é por telefone ou por email. */
+const comFormulario = Boolean(site.form.endpoint);
 
 function typeset<T>(value: T): T {
   if (typeof value === 'string') return nb(value) as T;
@@ -46,7 +61,9 @@ export const nav = typeset({
   cta: { label: 'Marcar conversa', href: '#candidatura' },
   utility: {
     licence: 'Mediação imobiliária · AMI 20941',
-    mainSiteLabel: 'Ir para dantejo.com',
+    /** Para quem chega à procura de casa: leva ao site principal. */
+    mainSiteText: 'Comprar ou vender casa',
+    mainSiteLabel: 'Comprar ou vender casa em dantejo.com',
   },
   stickyCta: {
     label: 'Marcar conversa',
@@ -59,25 +76,61 @@ export const nav = typeset({
 
 export const hero = typeset({
   id: 'topo',
-  eyebrow: 'Recrutamento de consultores imobiliários em Setúbal',
-  title: [g('Consultor imobiliário com experiência?'), k(' Em Setúbal, podes chegar aos 100% de comissão.')],
-  lead: 'A Dantejo Prime está a formar a equipa comercial da sua loja no centro de Setúbal. Trabalhas com autonomia e sem horários fixos; a agência assegura o acompanhamento processual, jurídico e financeiro para te concentrares em angariar e vender.',
+  eyebrow: 'Dantejo Prime · Imobiliária em Setúbal',
+  title: [g('Recrutamos em Setúbal consultores imobiliários com experiência.'), k(' Podes chegar aos 100% de comissão.')],
+  lead: 'A Dantejo Prime é uma imobiliária de Setúbal e está a formar a equipa comercial da sua loja no centro da cidade. Trabalhas com autonomia e sem horários fixos; a agência assegura o acompanhamento processual, jurídico e financeiro para te concentrares em angariar e vender.',
   ctaPrimary: { label: 'Marcar conversa', href: '#candidatura' },
   ctaSecondary: { label: 'Ver plano de comissões', href: '#comissoes' },
   note: 'Conversa sem compromisso. Se não fizer sentido agora, a porta fica aberta.',
   statsLabel: 'O essencial em números',
   stats: [
-    { value: '100%', label: 'de comissão a partir de 40 000 € de faturação no trimestre' },
+    {
+      value: '100%',
+      label: 'de comissão na faturação acima de 40 000 € no trimestre; o trimestre seguinte começa logo nos 100%',
+    },
     {
       value: '70%',
-      label: 'pode ser o teu escalão de entrada: depende da experiência demonstrada e é decidido caso a caso',
+      label: 'pode ser o teu escalão de entrada: depende da experiência demonstrada e é decidido caso a caso pela direção',
     },
     {
       value: '26 000 €',
-      label: 'de contribuição anual para a agência levam-te a 100% de comissão até 31 de dezembro, com taxa administrativa por transação',
+      label: 'de contribuição anual para a agência levam-te a 100% de comissão até completares o ano, contado a partir da tua entrada, com taxa administrativa por transação',
     },
-    { value: '0 €', label: 'pela formação e pela utilização do espaço da agência' },
+    { value: '0 €', label: 'de mensalidade e de taxa de entrada; formação e espaço da agência sem custos' },
   ],
+  imageAlt: 'Sala da loja Dantejo Prime, em Setúbal, com o logótipo da agência na parede, uma mesa comprida e cadeiras de escritório',
+});
+
+/** Para quem é a oferta. Fica logo a seguir ao topo. */
+export const procuramos = typeset({
+  id: 'procuramos',
+  eyebrow: 'Quem procuramos',
+  title: [g('Para quem já angaria e vende'), k(' em Setúbal e na Margem Sul.')],
+  paragraphs: [
+    `Procuramos consultores imobiliários com experiência no distrito de Setúbal. É aqui que temos a loja, na ${site.address.street}, e imóveis em carteira nos concelhos de ${lista(site.areaServed)}.`,
+    'Na primeira conversa vemos a tua experiência, a tua carteira e os contratos que tens em curso. É também aí que falamos do teu escalão de entrada: começar nos 70% é possível, consoante a experiência demonstrada, e é decidido caso a caso pela direção.',
+    'Ainda não tens experiência? Também podes falar connosco: começas no escalão dos 50%, com um plano de formação sem custos.',
+  ],
+  summaryTitle: 'A oferta em resumo',
+  summary: [
+    { term: 'Função', text: 'Consultor imobiliário: angariar imóveis, acompanhar clientes e fechar negócios.' },
+    { term: 'Regime', text: 'Profissional independente, com autonomia e sem horários fixos.' },
+    {
+      term: 'Local',
+      text: `Loja da Dantejo Prime, ${site.address.street}, ${site.address.postalCode} ${site.address.locality}.`,
+    },
+    {
+      term: 'Remuneração',
+      text: 'Por comissão, sem salário base, em escalões trimestrais de 50%, 70% e 100%; ao passar um limite, a percentagem nova aplica-se só à faturação acima dele.',
+    },
+    { term: 'Custos', text: 'Sem mensalidade nem taxa de entrada. Formação e espaço de trabalho sem custos.' },
+    { term: 'Experiência', text: 'Valorizada, mas não obrigatória.' },
+    {
+      term: 'Candidatura',
+      text: `${comFormulario ? 'Nesta página, por telefone ou por email.' : 'Por telefone ou por email.'} Começa sempre por uma conversa sem compromisso.`,
+    },
+  ],
+  cta: { label: 'Marcar conversa', href: '#candidatura' },
 });
 
 export const comissoes = typeset({
@@ -91,7 +144,7 @@ export const comissoes = typeset({
     index: '01',
     navLabel: 'Trimestre',
     title: 'Curto prazo: escalões por trimestre',
-    intro: 'A percentagem da comissão que fica contigo depende da tua faturação em cada trimestre.',
+    intro: 'A percentagem da comissão que fica contigo depende da tua faturação em cada trimestre. Quando passas um limite, a percentagem nova aplica-se à faturação acima dele.',
     tiers: [
       {
         value: '50%',
@@ -100,17 +153,18 @@ export const comissoes = typeset({
       },
       {
         value: '70%',
-        range: 'até 39 999 € de faturação',
-        note: 'Para quem já tem experiência, a entrada direta neste escalão é possível, decidida caso a caso.',
+        range: 'de 15 000 € a 40 000 € de faturação',
+        note: 'Para quem já tem experiência, a entrada direta neste escalão é possível, consoante a experiência demonstrada, e é decidida caso a caso pela direção.',
       },
       {
         value: '100%',
-        range: 'a partir de 40 000 € de faturação',
+        range: 'acima de 40 000 € de faturação',
         note: 'O escalão mais alto do plano trimestral.',
       },
     ],
     footnotes: [
-      'No início de cada trimestre a faturação volta a zero e começas um escalão abaixo daquele em que terminaste: quem fecha o trimestre nos 100% arranca o seguinte nos 70%, e quem fecha nos 70% arranca nos 50%. Os 50% são o escalão mínimo.',
+      'Exemplo: se começares o trimestre nos 70% e faturares 45 000 €, recebes 70% de 40 000 € (28 000 €) e 100% dos 5 000 € acima do limite (5 000 €), ou seja, 33 000 €.',
+      'No início de cada trimestre a faturação volta a zero. Quem fecha o trimestre nos 100% começa o seguinte logo nos 100%.',
       'A entrada direta no escalão dos 70% depende da experiência demonstrada e é decidida caso a caso pela direção da Dantejo Prime.',
     ],
   },
@@ -119,8 +173,8 @@ export const comissoes = typeset({
     index: '02',
     navLabel: 'Ano',
     title: 'Longo prazo: o objetivo anual',
-    figure: { value: '100%', label: 'de comissão até 31 de dezembro' },
-    text: 'Quando a tua contribuição anual para a agência (a parte que fica na agência, não a tua faturação total) atinge 26 000 €, passas automaticamente a 100% de comissão até 31 de dezembro. A partir daí, pagas uma taxa administrativa por transação.',
+    figure: { value: '100%', label: 'de comissão até completares o ano' },
+    text: 'Quando a tua contribuição anual para a agência atinge 26 000 €, passas automaticamente a 100% de comissão até completares esse ano, com uma taxa administrativa por transação. O ano conta a partir da tua data de entrada: se entrares em fevereiro, vai de fevereiro a fevereiro.',
     feesLabel: 'Taxa administrativa por transação',
     fees: [
       { value: '600 €', label: 'por venda, compra ou trespasse' },
@@ -212,10 +266,10 @@ export const simulador = typeset({
         'Atenção: esta faturação equivale a cerca de {q} por trimestre, abaixo dos 15 000 € a partir dos quais o plano prevê o escalão dos 70%.',
       dentro70: 'Esta faturação equivale a cerca de {q} por trimestre, dentro do escalão dos 70%.',
       acima70:
-        'Esta faturação equivale a cerca de {q} por trimestre: a partir de 40 000 € passas ao escalão dos 100%, pelo que precisarias de menos transações.',
+        'Esta faturação equivale a cerca de {q} por trimestre: acima de 40 000 € a comissão passa a 100%, pelo que precisarias de menos transações.',
       dentro50: 'Esta faturação equivale a cerca de {q} por trimestre, dentro do escalão dos 50%.',
       acima50:
-        'Esta faturação equivale a cerca de {q} por trimestre: a partir de 15 000 € sobes ao escalão dos 70%, pelo que precisarias de menos transações.',
+        'Esta faturação equivale a cerca de {q} por trimestre: acima de 15 000 € a comissão passa a 70%, pelo que precisarias de menos transações.',
     },
   },
   funnel: {
@@ -260,7 +314,7 @@ export const simulador = typeset({
       'Tempo médio de venda de 4 meses.',
       '52 semanas por ano e 5 dias de trabalho por semana, sem contar férias.',
       'Crédito habitação: em metade das transações o comprador faz o crédito connosco; considera-se uma comissão de crédito de 1,5% do preço do imóvel, da qual recebes 25% (o máximo do intervalo de 12,5% a 25%).',
-      'O simulador aplica a mesma percentagem de comissão ao ano inteiro. No plano real, o escalão depende da faturação de cada trimestre (50% até 15 000 €, 70% até 39 999 €, 100% a partir de 40 000 €), recomeça um escalão abaixo no início de cada trimestre e há ainda o objetivo anual de 26 000 €, com taxa por transação. Por isso, o resultado real pode ser melhor ou pior do que o simulado.',
+      'O simulador aplica a mesma percentagem de comissão ao ano inteiro. No plano real, o escalão depende da faturação de cada trimestre (50% até 15 000 €, 70% de 15 000 € a 40 000 € e 100% acima de 40 000 €; quando passas um limite, a percentagem nova aplica-se só à faturação acima dele), e há ainda o objetivo anual de 26 000 €, com taxa por transação. Por isso, o resultado real pode ser melhor ou pior do que o simulado.',
     ],
   },
   disclaimer:
@@ -272,7 +326,7 @@ export const modelo = typeset({
   id: 'modelo',
   eyebrow: 'Como trabalhas connosco',
   title: [g('Consultor imobiliário independente,'), k(' com a estrutura de uma agência por trás.')],
-  imageAlt: 'Interior da loja Dantejo Prime, em Setúbal, com postos de trabalho e o logótipo da agência na parede',
+  imageAlt: 'Receção da loja Dantejo Prime, em Setúbal, com as palavras «Visão em valor» na parede, um sofá e uma mesa de centro em madeira',
   items: [
     {
       title: 'Autonomia profissional',
@@ -304,8 +358,8 @@ export const apoio = typeset({
       text: 'A agência assegura o acompanhamento processual, jurídico e financeiro, para que só tenhas de te preocupar com a atividade comercial.',
     },
     {
-      title: 'CRM e avaliações Casafari',
-      text: 'CRM e ferramentas de avaliação Casafari prontos a usar desde o primeiro dia.',
+      title: 'CRM e estudos de mercado Casafari',
+      text: 'CRM e estudos de mercado Casafari prontos a usar desde o primeiro dia.',
     },
     {
       title: 'Exportação para os portais',
@@ -414,7 +468,7 @@ export const quemSomos = typeset({
   eyebrow: 'Quem somos',
   title: [g('Uma imobiliária de Setúbal'), k(' que nasceu no investimento imobiliário.')],
   paragraphs: [
-    'Com raízes na Margem Sul e no Alentejo, nascemos em 2021 focados no investimento imobiliário, em apoio a outras empresas do grupo empresarial a que pertencemos. Começámos como investidores, passámos a mediar os nossos próprios imóveis e, depois, os de outros clientes.',
+    'Com raízes na Margem Sul e no Alentejo, nascemos em 2021 focados no investimento imobiliário, em apoio a outras empresas do grupo empresarial a que pertencemos. Começámos como investidores e passámos depois a mediar imóveis de clientes.',
     'Estamos agora em fase de expansão: abrimos uma loja no centro de Setúbal, estamos a reforçar a mediação e a formar uma equipa comercial.',
     'Cultivamos uma cultura de ação, entusiasmo e colaboração. Somos uma equipa movida por resultados, mas guiada por propósito: fazer bem, fazer com paixão e fazer juntos.',
   ],
@@ -461,6 +515,8 @@ export const processo = typeset({
   ],
   closing: 'Se não fizer sentido agora, não faz mal. Não é uma proposta fechada: a porta fica aberta.',
   cta: { label: 'Marcar conversa', href: '#candidatura' },
+  imageAlt:
+    'Sala de reuniões da loja Dantejo Prime, em Setúbal, com uma mesa de madeira, cadeiras de escritório, um televisor na parede e a frase «A pior decisão é a indecisão.»',
 });
 
 export const faq = typeset({
@@ -470,15 +526,15 @@ export const faq = typeset({
   items: [
     {
       q: 'Quanto ganha um consultor imobiliário na Dantejo Prime?',
-      a: 'Não há salário fixo: trabalhas como profissional independente e a remuneração é feita por comissão sobre a tua faturação, em escalões trimestrais: 50% até 15 000 €, 70% até 39 999 € e 100% a partir de 40 000 €. Além disso, quando a tua contribuição anual para a agência atinge 26 000 €, passas a 100% de comissão até 31 de dezembro, pagando uma taxa administrativa por transação: 600 € por venda, compra ou trespasse e 200 € por arrendamento. Para veres o volume de negócio necessário para um dado rendimento, usa o simulador de ganhos desta página.',
+      a: 'Não há salário fixo: trabalhas como profissional independente e a remuneração é feita por comissão sobre a tua faturação, em escalões trimestrais: 50% até 15 000 €, 70% de 15 000 € a 40 000 € e 100% acima de 40 000 €. Quando passas um limite, a percentagem nova aplica-se só à faturação acima dele. Além disso, quando a tua contribuição anual para a agência atinge 26 000 €, passas a 100% de comissão até completares o ano, contado a partir da tua data de entrada, pagando uma taxa administrativa por transação: 600 € por venda, compra ou trespasse e 200 € por arrendamento. Para veres o volume de negócio necessário para um dado rendimento, usa o simulador de ganhos desta página.',
     },
     {
       q: 'Tenho experiência como consultor imobiliário. Em que escalão começo?',
-      a: 'Depende da experiência que demonstrares. A entrada direta no escalão dos 70% é possível, mas é decidida caso a caso pela direção da Dantejo Prime. Mesmo entrando nos 70%, o escalão dos trimestres seguintes depende da faturação de cada trimestre. É um dos pontos que vemos na primeira conversa.',
+      a: 'Depende da experiência que demonstrares. A entrada direta no escalão dos 70% é possível, mas é decidida caso a caso pela direção da Dantejo Prime. É um dos pontos que vemos na primeira conversa.',
     },
     {
-      q: 'O que acontece ao meu escalão no início de cada trimestre?',
-      a: 'A faturação volta a zero e começas um escalão abaixo daquele em que terminaste o trimestre anterior: se fechaste nos 100%, arrancas nos 70%; se fechaste nos 70%, arrancas nos 50%. A partir daí, sobes de escalão consoante a faturação desse trimestre.',
+      q: 'Como se aplicam os escalões em cada trimestre?',
+      a: 'A faturação conta por trimestre e volta a zero no início de cada um. Dentro do trimestre, quando passas um limite, a percentagem nova aplica-se só à faturação acima dele: se começares nos 70% e faturares 45 000 €, recebes 70% de 40 000 € e 100% dos 5 000 € acima do limite, ou seja, 33 000 €. Quem fecha o trimestre nos 100% começa o seguinte logo nos 100%.',
     },
     {
       q: 'Posso definir a comissão que cobro ao cliente?',
@@ -489,12 +545,12 @@ export const faq = typeset({
       a: 'Podes mudar, mas o que passa contigo depende dos contratos em vigor. O primeiro passo é mapear a tua carteira e os tipos de contrato, com os respetivos prazos e obrigações. Depois definimos um plano de transição (o que passa, quando e como), sempre a respeitar esses contratos.',
     },
     {
-      q: 'Há custos de formação ou de utilização do espaço da agência?',
-      a: 'Não. A formação profissional não tem custos para o consultor e o espaço da agência pode ser utilizado sem custos associados. Os consultores em exclusivo e em formação recebem ainda um apoio de 150 € por mês para publicidade, marketing e fotografia.',
+      q: 'Há mensalidade, taxa de entrada ou outros custos fixos?',
+      a: 'Não. Não há mensalidade nem taxa de entrada, e a formação profissional e a utilização do espaço da agência não têm custos. Os consultores em exclusivo e em formação recebem ainda um apoio de 150 € por mês para publicidade, marketing e fotografia. Com 26 000 € de contribuição anual para a agência, passas a 100% de comissão até completares o ano, com uma taxa administrativa por transação: 600 € por venda, compra ou trespasse e 200 € por arrendamento.',
     },
     {
       q: 'Que ferramentas vou ter disponíveis?',
-      a: 'CRM, avaliações Casafari e exportação dos imóveis para os portais imobiliários mais relevantes, desde o primeiro dia. O acompanhamento processual, jurídico e financeiro é assegurado pela agência.',
+      a: 'CRM, estudos de mercado Casafari e exportação dos imóveis para os portais imobiliários mais relevantes, desde o primeiro dia. O acompanhamento processual, jurídico e financeiro é assegurado pela agência.',
     },
     {
       q: 'Tenho de cumprir um horário fixo?',
@@ -516,16 +572,31 @@ export const faq = typeset({
       q: 'A Dantejo Prime é uma imobiliária licenciada?',
       a: 'Sim. A Dantejo Prime exerce a atividade de mediação imobiliária com a licença AMI n.º 20941.',
     },
+    {
+      q: 'Como me candidato a consultor imobiliário na Dantejo Prime?',
+      a: `Podes candidatar-te ${comFormulario ? 'nesta página, ' : ''}pelo telefone ${site.phone.display} ou pelo email ${site.email}. Depois marcamos uma conversa sem compromisso para conhecermos a tua experiência e falarmos do plano de comissões.`,
+    },
   ],
 });
 
 export const candidatura = typeset({
   id: 'candidatura',
-  eyebrow: 'Marcar conversa',
+  eyebrow: 'Candidatura',
   title: [g('Uma conversa sem compromisso,'), k(' para perceber se faz sentido.')],
-  lead: 'Preenche o formulário e entramos em contacto para marcar a conversa. Falamos da tua carteira, do plano de comissões e de como seria a transição.',
-  contactsTitle: 'Preferes falar já?',
+  /** `form` com o formulário ligado; `direct` enquanto não estiver (só telefone e email). */
+  lead: {
+    form: 'Para te candidatares a consultor imobiliário na Dantejo Prime, preenche o formulário ou fala connosco por telefone ou por email. Entramos em contacto para marcar a conversa: falamos da tua carteira, do plano de comissões e de como seria a transição.',
+    direct:
+      'Para te candidatares a consultor imobiliário na Dantejo Prime, liga-nos ou escreve-nos. Marcamos contigo a conversa: falamos da tua carteira, do plano de comissões e de como seria a transição.',
+  },
+  contactsTitle: 'Preferes candidatar-te por telefone ou por email?',
   contacts: { phone: 'Telefone', email: 'Email', address: 'Loja' },
+  /** Bloco que ocupa o lugar do formulário enquanto não estiver ligado. */
+  direct: {
+    title: 'Candidata-te por telefone ou por email',
+    text: 'Diz-nos que te queres candidatar a consultor imobiliário e combinamos contigo o dia e a hora da conversa.',
+    emailSubject: 'Candidatura a consultor imobiliário',
+  },
   reassurance: 'Se não fizer sentido agora, não faz mal. Não é uma proposta fechada: a porta fica aberta.',
   form: {
     title: 'Pedido de conversa',
@@ -575,8 +646,8 @@ export const candidatura = typeset({
     },
     errorValidation: 'Há campos por corrigir. Revê os que estão assinalados.',
     errorSend:
-      'Não foi possível enviar o pedido. Tenta novamente ou fala connosco diretamente pelo telefone ou por email.',
-    errorNotConfigured: 'O formulário ainda não está ligado. Fala connosco diretamente pelo telefone ou por email.',
+      'Não foi possível enviar o pedido. Tenta novamente ou candidata-te diretamente pelo telefone ou por email.',
+    errorNotConfigured: 'O formulário ainda não está ligado. Candidata-te diretamente pelo telefone ou por email.',
   },
 });
 
@@ -605,6 +676,8 @@ export const footer = typeset({
   ],
   socialLabel: 'Redes sociais',
   rights: 'Dantejo Prime. Todos os direitos reservados.',
+  /** Identificação da empresa (Código das Sociedades Comerciais, art. 171.º). */
+  legalLine: `${site.legal.name} · Sede: ${site.address.street}, ${site.address.postalCode} ${site.address.locality} · Capital social: ${site.legal.capital} · Matriculada na ${site.legal.registry} sob o número único de matrícula e de pessoa coletiva ${site.legal.nipc} · Licença AMI ${site.ami}, emitida pelo ${site.legal.amiIssuer}`,
 });
 
 export const notFound = typeset({
@@ -616,32 +689,58 @@ export const notFound = typeset({
 /**
  * Conteúdo da oferta para os dados estruturados (schema.org/JobPosting).
  * Escrito na terceira pessoa: os agregadores de emprego mostram-no fora de contexto.
+ * Só `<p>`, `<ul>` e `<li>`. Sem os incentivos por recrutamento (continuam na página).
  */
 export const jobPosting = typeset({
   title: 'Consultor Imobiliário',
   employmentType: 'CONTRACTOR',
   industry: 'Mediação imobiliária',
   incentiveCompensation:
-    'Remuneração por comissão, em escalões de faturação trimestral (50%, 70% e 100%). 100% de comissão até 31 de dezembro quando a contribuição anual para a agência atinge 26 000 €, com taxa administrativa por transação.',
+    'Comissão por escalões de faturação trimestral: 50% até 15 000 €, 70% de 15 000 € a 40 000 € e 100% acima de 40 000 €; ao passar um limite, a percentagem nova aplica-se só à faturação acima dele. Com 26 000 € de contribuição anual para a agência, 100% de comissão até completar o ano, contado a partir da data de entrada, com taxa administrativa por transação.',
   experienceRequirements:
-    'Experiência em mediação imobiliária valorizada. O escalão de entrada depende da experiência demonstrada e é decidido caso a caso.',
+    'Experiência em mediação imobiliária valorizada, mas não obrigatória. O escalão de entrada depende da experiência demonstrada e é decidido caso a caso pela direção.',
   descriptionHtml: [
-    '<p>A Dantejo Prime, imobiliária em Setúbal (AMI 20941), está a formar a sua equipa comercial e procura consultores imobiliários, com preferência por profissionais com experiência em mediação imobiliária.</p>',
-    '<p><strong>Condições</strong></p>',
+    `<p>A Dantejo Prime, imobiliária em Setúbal (AMI ${site.ami}), está a formar a equipa comercial da sua loja no centro da cidade e procura consultores imobiliários, com preferência por profissionais com experiência em mediação imobiliária.</p>`,
+    '<p>Funções</p>',
     '<ul>',
-    '<li>Remuneração por comissão, sem salário base, como profissional independente e sem subordinação hierárquica.</li>',
-    '<li>Plano de comissões por escalões trimestrais: 50% até 15 000 € de faturação, 70% até 39 999 € e 100% a partir de 40 000 €.</li>',
-    '<li>No início de cada trimestre a faturação volta a zero e o consultor recomeça um escalão abaixo daquele em que terminou.</li>',
-    '<li>100% de comissão até 31 de dezembro quando a contribuição anual do consultor para a agência atinge 26 000 €, com taxa administrativa por transação (600 € por venda, compra ou trespasse; 200 € por arrendamento).</li>',
-    '<li>Autonomia profissional e sem horários fixos.</li>',
-    '<li>Acompanhamento processual, jurídico e financeiro assegurado pela agência.</li>',
-    '<li>CRM, avaliações Casafari e exportação para os principais portais imobiliários.</li>',
-    '<li>Espaço de trabalho na loja da agência, em Setúbal, sem custos.</li>',
-    '<li>Apoio mensal de 150 € para consultores em exclusivo e em formação.</li>',
-    '<li>Formação profissional sem custos: Curso Mindset, Curso Vendas e Curso Hábitos + Scale + Freedom.</li>',
-    '<li>Incentivos por recrutamento (5% da faturação anual dos consultores recrutados diretamente; 2,5% e 1% nos níveis seguintes, desbloqueados aos 5 e aos 10 recrutados) e por referência de crédito habitação (12,5% a 25% da comissão de intermediação de crédito).</li>',
+    '<li>Angariar imóveis, acompanhar clientes e fechar negócios de mediação imobiliária.</li>',
+    '<li>Ajustar a comissão cobrada ao cliente a cada negócio, entre 3% e 6%, conforme o tipo de contrato.</li>',
     '</ul>',
-    '<p><strong>Como funciona a entrada</strong></p>',
-    '<p>A carteira e os contratos em curso do consultor são mapeados e é definido um plano de transição que respeita os contratos em vigor. Formação, CRM e Casafari ficam prontos desde o primeiro dia. Consoante a experiência demonstrada, a entrada direta no escalão dos 70% é possível, numa decisão tomada caso a caso pela direção.</p>',
+    '<p>Perfil</p>',
+    '<ul>',
+    '<li>Experiência em mediação imobiliária valorizada, mas não obrigatória: quem está a começar entra no escalão dos 50%, com formação sem custos.</li>',
+    `<li>Preferência por quem já angaria e vende no distrito de Setúbal, sobretudo em ${lista(site.areaServed)}.</li>`,
+    '</ul>',
+    '<p>Regime, horário e local</p>',
+    '<ul>',
+    '<li>Profissional independente, com autonomia profissional, sem subordinação hierárquica e sem horários fixos.</li>',
+    `<li>Loja da Dantejo Prime, ${site.address.street}, ${site.address.postalCode} ${site.address.locality}.</li>`,
+    '</ul>',
+    '<p>Remuneração</p>',
+    '<ul>',
+    '<li>Por comissão, sem salário base, em escalões de faturação trimestral: 50% até 15 000 €, 70% de 15 000 € a 40 000 € e 100% acima de 40 000 €. Ao passar um limite, a percentagem nova aplica-se só à faturação acima dele.</li>',
+    '<li>A faturação volta a zero no início de cada trimestre. Quem fecha o trimestre nos 100% começa o seguinte nos 100%.</li>',
+    '<li>A entrada direta no escalão dos 70% é possível, consoante a experiência demonstrada, e é decidida caso a caso pela direção.</li>',
+    '<li>Com 26 000 € de contribuição anual para a agência, a comissão passa a 100% até completar o ano, contado a partir da data de entrada, com taxa administrativa por transação (600 € por venda, compra ou trespasse; 200 € por arrendamento).</li>',
+    '<li>Sem mensalidade nem taxa de entrada.</li>',
+    '<li>Referências de crédito habitação remuneradas (12,5% a 25% da comissão de intermediação de crédito).</li>',
+    '</ul>',
+    '<p>O que a agência assegura</p>',
+    '<ul>',
+    '<li>Acompanhamento processual, jurídico e financeiro.</li>',
+    '<li>CRM, estudos de mercado Casafari e exportação dos imóveis para os principais portais imobiliários.</li>',
+    '<li>Espaço de trabalho na loja, sem custos.</li>',
+    '<li>Formação profissional sem custos: Curso Mindset, Curso Vendas e Curso Hábitos + Scale + Freedom.</li>',
+    '<li>Apoio de 150 € por mês aos consultores em exclusivo e em formação, para publicidade, marketing e fotografia.</li>',
+    '</ul>',
+    '<p>Como apresentar candidatura</p>',
   ].join(''),
+  /**
+   * Fecho da descrição, conforme o formulário esteja ligado (`form`) ou não (`direct`).
+   * Os dados estruturados juntam-no a `descriptionHtml`.
+   */
+  applyHtml: {
+    form: `<p>Pelo formulário da página de recrutamento, pelo telefone ${site.phone.display} ou pelo email ${site.email}. Segue-se uma conversa sem compromisso, em que se analisam a experiência, a carteira e os contratos em curso e se define um plano de transição que respeita os contratos em vigor.</p>`,
+    direct: `<p>Pelo telefone ${site.phone.display} ou pelo email ${site.email}. Segue-se uma conversa sem compromisso, em que se analisam a experiência, a carteira e os contratos em curso e se define um plano de transição que respeita os contratos em vigor.</p>`,
+  },
 });

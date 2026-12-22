@@ -2,15 +2,15 @@
 import { Picture } from 'astro:assets';
 import SectionHead from '../SectionHead.astro';
 import { modelo } from '../../data/content';
-import escritorio from '../../assets/escritorio-dantejo-prime.jpg';
+import rececao from '../../assets/rececao-loja-dantejo-prime-setubal.jpg';
 ---
 <section id={modelo.id} class="section" aria-labelledby="modelo-title">
   <div class="container modelo">
     <div class="modelo__media">
       <Picture
-        src={escritorio}
+        src={rececao}
         formats={['avif', 'webp']}
-        widths={[360, 540, 720, 849]}
+        widths={[360, 540, 720, 960, 1229]}
         sizes="(min-width: 60rem) 38vw, 100vw"
         alt={modelo.imageAlt}
         loading="lazy"

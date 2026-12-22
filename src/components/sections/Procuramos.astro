@@ -1,0 +1,75 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { procuramos } from '../../data/content';
+---
+<section id={procuramos.id} class="panel" aria-labelledby="procuramos-title">
+  <div class="container">
+    <SectionHead eyebrow={procuramos.eyebrow} title={procuramos.title} titleId="procuramos-title" />
+    <div class="procuramos">
+      <div class="procuramos__text flow" style="--flow: 1.25rem">
+        {procuramos.paragraphs.map((p, i) => <p class={i === 0 ? 'lead' : 'muted measure'}>{p}</p>)}
+      </div>
+      <div class="procuramos__summary">
+        <h3 class="title">{procuramos.summaryTitle}</h3>
+        <dl class="procuramos__list">
+          {procuramos.summary.map((s) => (
+            <div class="procuramos__row">
+              <dt>{s.term}</dt>
+              <dd>{s.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="btn btn--solid btn--lg procuramos__cta" href={procuramos.cta.href}>{procuramos.cta.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .procuramos {
+    display: grid;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .procuramos__list {
+    margin: 1.25rem 0 0;
+  }
+  .procuramos__row {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .procuramos__row dt {
+    font-weight: 600;
+  }
+  .procuramos__row dd {
+    margin: 0;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+  .procuramos__cta {
+    margin-top: 1.5rem;
+  }
+  @media (max-width: 29.99rem) {
+    .procuramos__cta {
+      width: 100%;
+    }
+  }
+  @media (min-width: 30rem) {
+    .procuramos__row {
+      grid-template-columns: 8.5rem 1fr;
+      gap: 1.5rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    .procuramos {
+      grid-template-columns: 7fr 5fr;
+    }
+    /* O texto é mais curto do que o resumo: acompanha a leitura em vez de deixar um vazio. */
+    .procuramos__text {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

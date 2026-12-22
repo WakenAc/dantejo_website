@@ -1,6 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import TwoTone from '../TwoTone.astro';
 import { hero } from '../../data/content';
+import sala from '../../assets/sala-loja-dantejo-prime-setubal.jpg';
 ---
 <section id={hero.id} class="hero" aria-labelledby="hero-title">
   <div class="container">
@@ -17,6 +19,17 @@ import { hero } from '../../data/content';
         <li class="stat"><strong class="stat__value">{s.value}</strong>{' '}<span class="stat__label">{s.label}</span></li>
       ))}
     </ul>
+    <div class="hero__media">
+      <Picture
+        src={sala}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1320, 1640, 2048]}
+        sizes="(min-width: 91.5rem) 1320px, (min-width: 48rem) 90vw, 120vw"
+        alt={hero.imageAlt}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
   </div>
 </section>
 
@@ -48,6 +61,18 @@ import { hero } from '../../data/content';
     padding: 0;
     list-style: none;
   }
+  .hero__media {
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+  .hero__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    /* Em ecrã estreito o corte mantém visível o logótipo da parede. */
+    aspect-ratio: 3 / 2;
+    object-position: 100% 50%;
+  }
   .stat__value,
   .stat__label {
     display: block;
@@ -58,6 +83,12 @@ import { hero } from '../../data/content';
     }
     .hero__actions .btn {
       width: 100%;
+    }
+  }
+  @media (min-width: 48rem) {
+    .hero__media :global(img) {
+      aspect-ratio: 2 / 1;
+      object-position: 50% 50%;
     }
   }
   @media (min-width: 60rem) {
