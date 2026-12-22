@@ -7,34 +7,42 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { site } from '../data/site';
-import { nav } from '../data/content';
+import { comum } from '../data/comum';
 
 interface Props {
-  title?: string;
-  description?: string;
+  seo: { title: string; description: string; ogTitle?: string; ogDescription?: string; ogImage: string; ogImageAlt: string };
   noindex?: boolean;
-  structuredData?: boolean;
+  menu: {
+    items: { label: string; href: string }[];
+    cta: { label: string; href: string };
+    stickyCta?: { label: string; href: string; call: string; callLabel: string };
+  };
+  jsonLd?: Record<string, unknown>[];
+  /** Só nas páginas de recrutamento (acabam em #candidatura). */
+  stickyCta?: boolean;
 }
-const { title, description, noindex = false, structuredData = false } = Astro.props;
+const { seo, noindex = false, menu, jsonLd, stickyCta = false } = Astro.props;
+/** A barra fixa só existe nas páginas de recrutamento; `com-barra` reserva-lhe espaço (StickyCta.astro, Footer.astro). */
+const barra = stickyCta ? menu.stickyCta : undefined;
 ---
 <!doctype html>
-<html lang={site.lang}>
+<html lang={site.lang} class={barra ? 'com-barra' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-sora" preload />
     <Font cssVariable="--font-inter" preload />
-    <Seo title={title} description={description} noindex={noindex} />
-    {structuredData && <JsonLd />}
+    <Seo {...seo} noindex={noindex} />
+    {jsonLd && <JsonLd nodes={jsonLd} />}
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">{nav.skip}</a>
-    <Header />
+    <a class="skip-link" href="#conteudo">{comum.skip}</a>
+    <Header menu={menu} />
     <main id="conteudo">
       <slot />
     </main>
     <Footer />
-    <StickyCta />
+    {barra && <StickyCta cta={barra} />}
   </body>
 </html>
 

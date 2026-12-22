@@ -1,14 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import { notFound } from '../data/content';
+import { notFound } from '../data/comum';
+import { seo as inicio, menu } from '../data/paginas/inicio';
 import { site } from '../data/site';
-import { url } from '../lib/paths';
+import { resolveHref } from '../lib/paths';
+
+const seo = {
+  title: `${notFound.title} | ${site.name}`,
+  description: notFound.text,
+  ogImage: inicio.ogImage,
+  ogImageAlt: inicio.ogImageAlt,
+};
 ---
-<Base noindex title={`${notFound.title} | ${site.name}`} description={notFound.text}>
-  <section class="nf container" aria-labelledby="nf-title">
+<Base noindex seo={seo} menu={menu}>
+  <section id="nf" class="nf container" aria-labelledby="nf-title">
     <h1 id="nf-title" class="display-l">{notFound.title}</h1>
     <p class="lead">{notFound.text}</p>
-    <p><a class="btn btn--solid" href={url('/')}>{notFound.cta}</a></p>
+    <p class="nf__actions">
+      {notFound.ctas.map((c, i) => (
+        <a class={i === 0 ? 'btn btn--solid' : 'btn'} href={resolveHref(c.href, Astro.url.pathname)}>{c.label}</a>
+      ))}
+    </p>
   </section>
 </Base>
 
@@ -18,5 +30,10 @@ import { url } from '../lib/paths';
     justify-items: start;
     gap: 1.5rem;
     padding-block: var(--section-y);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 </style>

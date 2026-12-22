@@ -1,33 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/sections/Hero.astro';
-import Procuramos from '../components/sections/Procuramos.astro';
-import Comissoes from '../components/sections/Comissoes.astro';
-import Simulador from '../components/sections/Simulador.astro';
-import Modelo from '../components/sections/Modelo.astro';
-import Apoio from '../components/sections/Apoio.astro';
-import CtaBand from '../components/sections/CtaBand.astro';
-import Formacao from '../components/sections/Formacao.astro';
-import Avaliacao from '../components/sections/Avaliacao.astro';
-import Segmentos from '../components/sections/Segmentos.astro';
-import QuemSomos from '../components/sections/QuemSomos.astro';
-import Processo from '../components/sections/Processo.astro';
-import Faq from '../components/sections/Faq.astro';
-import Candidatura from '../components/sections/Candidatura.astro';
+import Hero from '../components/inicio/Hero.astro';
+import Entradas from '../components/inicio/Entradas.astro';
+import QuemSomos from '../components/inicio/QuemSomos.astro';
+import Contactos from '../components/inicio/Contactos.astro';
+import { seo, menu } from '../data/paginas/inicio';
+import { agencia, website, webPage, siteIds, foto } from '../lib/schema';
+import sala from '../assets/sala-loja-dantejo-prime-setubal.jpg';
+import rececao from '../assets/rececao-loja-dantejo-prime-setubal.jpg';
+
+const site = Astro.site!;
+const jsonLd = [
+  agencia(site, await foto(sala, site)),
+  website(site),
+  webPage(site, {
+    url: siteIds(site).home,
+    name: seo.title,
+    description: seo.description,
+    image: await foto(rececao, site),
+  }),
+];
 ---
-<Base structuredData>
+<Base seo={seo} menu={menu} jsonLd={jsonLd}>
   <Hero />
-  <Procuramos />
-  <Comissoes />
-  <Simulador />
-  <Modelo />
-  <Apoio />
-  <CtaBand />
-  <Formacao />
-  <Avaliacao />
-  <Segmentos />
+  <Entradas />
   <QuemSomos />
-  <Processo />
-  <Faq />
-  <Candidatura />
+  <Contactos />
 </Base>

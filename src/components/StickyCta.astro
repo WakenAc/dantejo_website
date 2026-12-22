@@ -1,21 +1,20 @@
 ---
 import { site } from '../data/site';
-import { nav } from '../data/content';
-import { url } from '../lib/paths';
 
-const strip = (p: string) => p.replace(/\/+$/, '');
-const isHome = strip(Astro.url.pathname) === strip(url('/'));
-const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
+interface Props {
+  cta: { label: string; href: string; call: string; callLabel: string };
+}
+const { cta } = Astro.props;
 ---
 <div class="sticky" data-sticky-cta hidden>
-  <a class="btn btn--peach sticky__main" href={href(nav.stickyCta.href)}>{nav.stickyCta.label}</a>
-  <a class="btn sticky__call" href={`tel:${site.phone.e164}`} aria-label={nav.stickyCta.callLabel}>{nav.stickyCta.call}</a>
+  <a class="btn btn--peach sticky__main" href={cta.href}>{cta.label}</a>
+  <a class="btn sticky__call" href={`tel:${site.phone.e164}`} aria-label={cta.callLabel}>{cta.call}</a>
 </div>
 
 <style is:global>
   /* A barra fixa inferior não pode tapar o elemento que o foco faz deslizar para a vista. */
   @media not all and (min-width: 48rem) {
-    html {
+    html.com-barra {
       scroll-padding-bottom: 5.5rem;
     }
   }

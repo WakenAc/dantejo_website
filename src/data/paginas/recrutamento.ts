@@ -1,77 +1,54 @@
 /**
- * Textos da página.
+ * Textos da página de recrutamento (/recrutamento/).
  *
- * Fontes: apresentação "Proposta – Consultor comercial" e dantejo.com.
- * Regra do projeto: os componentes não escrevem texto visível; vem tudo daqui.
- *
- * Títulos a dois tons: lista de segmentos `{ text, tone }`. O espaço entre
- * segmentos vai dentro do próprio texto, porque o Astro remove os espaços
- * entre elementos.
+ * Fontes: apresentação "Proposta – Consultor comercial", dantejo.com e as respostas do cliente.
+ * Regra do projeto: os componentes não escrevem texto visível; vem daqui, de `../comum.ts`
+ * e de `../site.ts`.
  */
 
-import { site } from './site';
-
-export type Tone = 'ghost' | 'ink';
-export interface Segment {
-  text: string;
-  tone: Tone;
-}
-
-const g = (text: string): Segment => ({ text, tone: 'ghost' });
-const k = (text: string): Segment => ({ text, tone: 'ink' });
-
-/** "A, B e C" */
-const lista = (items: readonly string[]) =>
-  items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}` : (items[0] ?? '');
-
-/**
- * Espaços inseparáveis em valores ("15 000 €") e, nos códigos postais ("2900-590"), um
- * separador invisível depois do hífen (U+2060), para não partirem ao meio da linha. Não se usa
- * o hífen inseparável (U+2011) porque as fontes do site não o têm.
- */
-const nb = (s: string) =>
-  s
-    .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
-    .replace(/(\d) (€|%)/g, '$1\u00a0$2')
-    .replace(/\b(\d{4})-(\d{3})\b/g, '$1-\u2060$2');
+import { site } from '../site';
+import { g, k, lista, typeset } from '../texto';
 
 /** O formulário só aparece com o endereço do Apps Script; até lá, a candidatura é por telefone ou por email. */
 const comFormulario = Boolean(site.form.endpoint);
 
-function typeset<T>(value: T): T {
-  if (typeof value === 'string') return nb(value) as T;
-  if (Array.isArray(value)) return value.map(typeset) as T;
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, typeset(v)])) as T;
-  }
-  return value;
-}
+/**
+ * Título e descrição para o Google e para as redes sociais.
+ * Sem `typeset`: estes textos não precisam de espaços inseparáveis.
+ */
+export const seo = {
+  title: 'Recrutamento de Consultores Imobiliários em Setúbal | Dantejo',
+  description:
+    'Recrutamos consultores imobiliários com experiência em Setúbal: comissão até 100% por escalões, sem mensalidade nem taxa de entrada. Simula os teus ganhos.',
+  ogTitle: 'Até 100% de comissão para consultores imobiliários em Setúbal | Dantejo Prime',
+  ogDescription:
+    'Plano de comissões por escalões até 100%, sem mensalidade nem taxa de entrada, com autonomia profissional e acompanhamento processual, jurídico e financeiro. Marca uma conversa sem compromisso.',
+  /** Imagem de partilha (1200×630), em `public/`. */
+  ogImage: '/og-image.jpg',
+  ogImageAlt:
+    'Dantejo Prime: recrutamento de consultores imobiliários em Setúbal. Podes chegar aos 100% de comissão, sem mensalidade nem taxa de entrada; formação e espaço da agência sem custos. Fotografia da sala da loja, com o logótipo na parede',
+};
 
-export const nav = typeset({
-  skip: 'Saltar para o conteúdo',
-  homeLabel: 'Dantejo Prime — início da página',
-  menuLabel: 'Menu',
+/**
+ * Menu do cabeçalho e barra fixa das páginas de recrutamento.
+ * Ligações internas com caminho completo: `resolveHref` torna-as âncoras locais em /recrutamento/.
+ */
+export const menu = typeset({
   items: [
-    { label: 'Comissões', href: '#comissoes' },
-    { label: 'Simulador', href: '#simulador' },
-    { label: 'Apoio', href: '#apoio' },
-    { label: 'Mudar de agência', href: '#processo' },
-    { label: 'Perguntas', href: '#faq' },
+    { label: 'Comissões', href: '/recrutamento/#comissoes' },
+    { label: 'Simulador', href: '/recrutamento/#simulador' },
+    { label: 'Apoio', href: '/recrutamento/#apoio' },
+    { label: 'Mudar de agência', href: '/recrutamento/#processo' },
+    { label: 'Perguntas', href: '/recrutamento/#faq' },
   ],
-  cta: { label: 'Marcar conversa', href: '#candidatura' },
-  utility: {
-    licence: 'Mediação imobiliária · AMI 20941',
-    /** Para quem chega à procura de casa: leva ao site principal. */
-    mainSiteText: 'Comprar ou vender casa',
-    mainSiteLabel: 'Comprar ou vender casa em dantejo.com',
-  },
+  cta: { label: 'Marcar conversa', href: '/recrutamento/#candidatura' },
+  /** A barra fixa só aparece em páginas que acabam no formulário: a âncora é sempre local. */
   stickyCta: {
     label: 'Marcar conversa',
     href: '#candidatura',
     call: 'Ligar',
     callLabel: 'Ligar para a Dantejo Prime',
   },
-  sectionsLabel: 'Secções da página',
 });
 
 export const hero = typeset({
@@ -649,41 +626,6 @@ export const candidatura = typeset({
       'Não foi possível enviar o pedido. Tenta novamente ou candidata-te diretamente pelo telefone ou por email.',
     errorNotConfigured: 'O formulário ainda não está ligado. Candidata-te diretamente pelo telefone ou por email.',
   },
-});
-
-export const footer = typeset({
-  tagline: 'Imobiliária em Setúbal. Mediação, investimento e crédito habitação.',
-  licence: 'Mediação imobiliária · AMI 20941',
-  columns: {
-    contacts: 'Contactos',
-    company: 'Dantejo Prime',
-    legal: 'Informação legal',
-  },
-  mapLabel: 'Ver no mapa',
-  company: [
-    { label: 'Imóveis', key: 'imoveis' },
-    { label: 'Sobre nós', key: 'sobre' },
-    { label: 'Equipa', key: 'equipa' },
-    { label: 'Guia imobiliário', key: 'guia' },
-    { label: 'Mediador de crédito', key: 'credito' },
-  ],
-  legal: [
-    { label: 'Política de Privacidade', key: 'privacidade' },
-    { label: 'Termos e condições', key: 'termos' },
-    { label: 'Política de cookies', key: 'cookies' },
-    { label: 'Resolução alternativa de litígios', key: 'litigios' },
-    { label: 'Livro de reclamações', key: 'livroReclamacoes' },
-  ],
-  socialLabel: 'Redes sociais',
-  rights: 'Dantejo Prime. Todos os direitos reservados.',
-  /** Identificação da empresa (Código das Sociedades Comerciais, art. 171.º). */
-  legalLine: `${site.legal.name} · Sede: ${site.address.street}, ${site.address.postalCode} ${site.address.locality} · Capital social: ${site.legal.capital} · Matriculada na ${site.legal.registry} sob o número único de matrícula e de pessoa coletiva ${site.legal.nipc} · Licença AMI ${site.ami}, emitida pelo ${site.legal.amiIssuer}`,
-});
-
-export const notFound = typeset({
-  title: 'Página não encontrada',
-  text: 'O endereço que procuras não existe ou mudou de sítio.',
-  cta: 'Voltar à página de recrutamento',
 });
 
 /**

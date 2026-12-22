@@ -1,7 +1,8 @@
 ---
 import SectionHead from '../SectionHead.astro';
-import { candidatura } from '../../data/content';
+import { candidatura } from '../../data/paginas/recrutamento';
 import { site } from '../../data/site';
+import { morada } from '../../data/comum';
 
 const { form } = candidatura;
 const f = form.fields;
@@ -12,7 +13,7 @@ const mailHref = `mailto:${site.email}`;
 const mailDirectHref = `mailto:${site.email}?subject=${encodeURIComponent(candidatura.direct.emailSubject)}`;
 const direct = candidatura.direct;
 const lead = endpoint ? candidatura.lead.form : candidatura.lead.direct;
-const address = `${a.street}, ${a.postalCode} ${a.locality}`;
+const address = morada.completa;
 // Valor por omissão no servidor; o script pode voltar a escrevê-lo.
 const origem = new URL(Astro.url.pathname, Astro.site).href;
 const optional = `(${form.optional})`;

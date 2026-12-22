@@ -1,0 +1,52 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { entradas } from '../../data/paginas/inicio';
+import { resolveHref, isExternal } from '../../lib/paths';
+---
+<section id={entradas.id} class="section" aria-labelledby="entradas-title">
+  <div class="container">
+    <SectionHead eyebrow={entradas.eyebrow} title={entradas.title} titleId="entradas-title" size="m" />
+    <ul class="entradas">
+      {entradas.items.map((item) => (
+        <li class="card entradas__item">
+          <h3 class="display-s">{item.title}</h3>
+          <p class="muted entradas__text">{item.text}</p>
+          <p class="entradas__link">
+            <a class="link" href={resolveHref(item.link.href, Astro.url.pathname)} rel={isExternal(item.link.href) ? 'noopener' : undefined}>{item.link.label}{isExternal(item.link.href) && <>{' '}<span aria-hidden="true">↗</span></>}</a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .entradas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .entradas__item {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+  .entradas__text {
+    text-wrap: pretty;
+  }
+  .entradas__link {
+    margin-top: 0.5rem;
+  }
+  .entradas__link a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+  @media (min-width: 48rem) {
+    .entradas {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

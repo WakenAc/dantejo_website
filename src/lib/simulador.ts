@@ -4,7 +4,7 @@
  * entregue e o recalculado sejam idênticos.
  *
  * Se mudares um pressuposto, muda também a frase correspondente em
- * `simulador.assumptions.items` (src/data/content.ts).
+ * `simulador.assumptions.items` (src/data/paginas/recrutamento.ts).
  */
 
 export const PRESSUPOSTOS = {

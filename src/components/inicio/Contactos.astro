@@ -1,0 +1,59 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { contactos } from '../../data/paginas/inicio';
+import { site } from '../../data/site';
+import { morada } from '../../data/comum';
+---
+<section id={contactos.id} class="section" aria-labelledby="contactos-title">
+  <div class="container">
+    <SectionHead eyebrow={contactos.eyebrow} title={contactos.title} titleId="contactos-title" size="m" />
+    <dl class="contactos">
+      <div class="rule-top contactos__row">
+        <dt class="small muted">{contactos.labels.loja}</dt>
+        <dd>
+          <span class="display-s">{morada.completa}</span>
+          <a class="link contactos__map" href={site.address.mapsUrl} rel="noopener">{contactos.mapLabel}</a>
+        </dd>
+      </div>
+      <div class="rule-top contactos__row">
+        <dt class="small muted">{contactos.labels.telefone}</dt>
+        <dd class="display-s"><a href={`tel:${site.phone.e164}`}>{site.phone.display}</a></dd>
+      </div>
+      <div class="rule-top contactos__row">
+        <dt class="small muted">{contactos.labels.email}</dt>
+        <dd class="display-s"><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .contactos {
+    margin: 0;
+    max-width: 48rem;
+  }
+  .contactos__row {
+    display: grid;
+    gap: 0;
+    padding-block: 0.75rem 0.5rem;
+  }
+  .contactos__row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .contactos__row a {
+    display: inline-block;
+    padding-block: 0.375rem;
+  }
+  .contactos__row .display-s {
+    display: block;
+  }
+  .contactos__row a.display-s,
+  .contactos__row dd.display-s a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .contactos__map {
+    margin-top: 0.25rem;
+  }
+</style>

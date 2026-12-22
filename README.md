@@ -1,8 +1,8 @@
-# Dantejo Prime · Página de recrutamento
+# Dantejo Prime · Site
 
 ## O que é
 
-Página única, em português de Portugal, que recruta consultores imobiliários com experiência para a Dantejo Prime, em Setúbal. É um site estático feito com Astro e publicado no GitHub Pages; os pedidos do formulário seguem para uma folha Google Sheets.
+Site estático, em português de Portugal, da Dantejo Prime, imobiliária em Setúbal. Tem uma página inicial curta (`/`) e a página que recruta consultores imobiliários com experiência (`/recrutamento/`). É feito com Astro e publicado no GitHub Pages; os pedidos do formulário de candidatura seguem para uma folha Google Sheets.
 
 ## Desenvolvimento local
 
@@ -19,11 +19,13 @@ npm run preview    # serve a pasta dist/ para uma última verificação
 
 | O quê | Onde |
 |---|---|
-| Textos da página (títulos, parágrafos, perguntas frequentes, mensagens do formulário) | `src/data/content.ts` |
-| Contactos, ligações, título e descrição para o Google, endereço do formulário | `src/data/site.ts` |
-| Pressupostos do simulador de ganhos (split, comissão média, taxas de conversão) | `src/lib/simulador.ts`; as frases que os descrevem estão em `simulador.assumptions`, em `src/data/content.ts`, e têm de ser alteradas em conjunto |
+| Textos de cada página (títulos, parágrafos, perguntas frequentes, mensagens do formulário, título e descrição para o Google) | `src/data/paginas/inicio.ts` (página inicial) e `src/data/paginas/recrutamento.ts` (recrutamento) |
+| Cabeçalho, rodapé e página 404 | `src/data/comum.ts` |
+| Contactos, ligações, dados legais da empresa, endereço do formulário | `src/data/site.ts` |
+| Pressupostos do simulador de ganhos (split, comissão média, taxas de conversão) | `src/lib/simulador.ts`; as frases que os descrevem estão em `simulador.assumptions`, em `src/data/paginas/recrutamento.ts`, e têm de ser alteradas em conjunto |
 | Cores e tipografia | `src/styles/global.css` (variáveis no topo do ficheiro) |
-| Estrutura e estilo de cada secção | um componente por secção em `src/components/sections/` |
+| Estrutura e estilo de cada secção | um componente por secção: `src/components/inicio/` (página inicial) e `src/components/sections/` (recrutamento) |
+| Dados estruturados (JSON-LD) | `src/lib/schema.ts` |
 | Endereço do site e caminho base | `astro.config.mjs` |
 
 ## Publicar no GitHub Pages
@@ -31,7 +33,7 @@ npm run preview    # serve a pasta dist/ para uma última verificação
 1. No repositório, abrir **Settings → Pages**.
 2. Em **Source**, escolher **GitHub Actions**.
 3. Cada `push` para o ramo `main` executa `.github/workflows/deploy.yml`, que constrói e publica o site. O progresso vê-se no separador **Actions**.
-4. A página fica em `https://wakenac.github.io/dantejo_website/`.
+4. O site fica em `https://wakenac.github.io/dantejo_website/` e a página de recrutamento em `https://wakenac.github.io/dantejo_website/recrutamento/`.
 
 ### Mudar para domínio próprio
 
@@ -115,7 +117,7 @@ A folha contém dados pessoais. Partilhá-la apenas com quem precisa de a consul
 
 - [ ] Adicionar o site no Google Search Console como propriedade de **prefixo do URL** e colar o código de verificação (só o valor de `content`) em `seo.googleSiteVerification`, em `src/data/site.ts`.
 - [ ] Submeter `sitemap-index.xml` no Search Console (por exemplo `https://wakenac.github.io/dantejo_website/sitemap-index.xml`).
-- [ ] Testar a página no Rich Results Test da Google e confirmar que o JobPosting é reconhecido, sem erros. A Google deixou de mostrar resultados enriquecidos de FAQ na maioria dos sites, por isso não se deve esperar um snippet de FAQ; o markup continua a ajudar os motores de busca a perceber a página.
-- [ ] Ligar a esta página a partir de `dantejo.com/recrutamento` e do Perfil da Empresa na Google.
+- [ ] Testar a página de recrutamento no Rich Results Test da Google e confirmar que o JobPosting é reconhecido, sem erros. A Google deixou de mostrar resultados enriquecidos de FAQ em maio de 2026; o site já não inclui esse markup, e as perguntas continuam visíveis na página.
+- [ ] Ligar à página de recrutamento a partir de `dantejo.com/recrutamento` e do Perfil da Empresa na Google.
 - [ ] Num endereço `github.io/<repositório>`, o `robots.txt` não fica na raiz do domínio, por isso os motores de busca ignoram-no. Só passa a valer quando o site estiver num domínio (ou subdomínio) próprio.
-- [ ] Atualizar `seo.jobPostedOn` em `src/data/site.ts` sempre que a oferta for renovada.
+- [ ] Manter `seo.jobPostedOn`, em `src/data/site.ts`, com a data original da oferta. O recrutamento é permanente: a data só muda se a oferta fechar e abrir uma nova.

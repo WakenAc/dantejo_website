@@ -1,0 +1,54 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { quemSomos } from '../../data/paginas/inicio';
+import { resolveHref, isExternal } from '../../lib/paths';
+---
+<section id={quemSomos.id} class="panel" aria-labelledby="inicio-quem-somos-title">
+  <div class="container">
+    <div class="about">
+      <SectionHead eyebrow={quemSomos.eyebrow} title={quemSomos.title} titleId="inicio-quem-somos-title" size="m" />
+      <div class="about__body">
+        <p class="lead about__lead">{quemSomos.paragraphs[0]}</p>
+        {quemSomos.paragraphs.slice(1).map((p) => <p class="muted measure about__p">{p}</p>)}
+        <p class="about__links">
+          {quemSomos.links.map((l) => (
+            <a class="link about__link" href={resolveHref(l.href, Astro.url.pathname)} rel={isExternal(l.href) ? 'noopener' : undefined}>{l.label}{isExternal(l.href) && <>{' '}<span aria-hidden="true">↗</span></>}</a>
+          ))}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: 2rem;
+  }
+  .about :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .about__lead {
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  .about__p {
+    margin-top: 1.5rem;
+    text-wrap: pretty;
+  }
+  .about__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin-top: 1.5rem;
+  }
+  .about__link {
+    padding-block: 0.5rem;
+  }
+  @media (min-width: 60rem) {
+    .about {
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+</style>

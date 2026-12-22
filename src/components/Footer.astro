@@ -2,9 +2,11 @@
 import { Image } from 'astro:assets';
 import logoClaro from '../assets/logo-dantejo-prime-claro.png';
 import { site } from '../data/site';
-import { footer } from '../data/content';
+import { footer, morada } from '../data/comum';
+import { resolveHref } from '../lib/paths';
 
 const year = new Date().getFullYear();
+const pathname = Astro.url.pathname;
 ---
 <footer class="foot theme-ink">
   <div class="container">
@@ -17,8 +19,8 @@ const year = new Date().getFullYear();
       <div>
         <p class="eyebrow">{footer.columns.contacts}</p>
         <address class="foot__address">
-          <span>{site.address.street}</span>
-          <span>{site.address.postalCode} {site.address.locality}</span>
+          <span>{morada.rua}</span>
+          <span>{morada.localidade}</span>
           <a class="link" href={site.address.mapsUrl}>{footer.mapLabel}</a>
           <a class="foot__plain" href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
           <a class="foot__plain" href={`mailto:${site.email}`}>{site.email}</a>
@@ -27,13 +29,13 @@ const year = new Date().getFullYear();
       <div>
         <p class="eyebrow">{footer.columns.company}</p>
         <ul class="foot__list">
-          {footer.company.map((l) => <li><a class="foot__plain" href={site.links[l.key as keyof typeof site.links]}>{l.label}</a></li>)}
+          {footer.company.map((l) => <li><a class="foot__plain" href={resolveHref(l.href, pathname)}>{l.label}</a></li>)}
         </ul>
       </div>
       <div>
         <p class="eyebrow">{footer.columns.legal}</p>
         <ul class="foot__list">
-          {footer.legal.map((l) => <li><a class="foot__plain" href={site.links[l.key as keyof typeof site.links]}>{l.label}</a></li>)}
+          {footer.legal.map((l) => <li><a class="foot__plain" href={resolveHref(l.href, pathname)}>{l.label}</a></li>)}
         </ul>
       </div>
     </div>
@@ -128,8 +130,8 @@ const year = new Date().getFullYear();
       margin-left: 0;
       width: 100%;
     }
-    /* Espaço para a barra fixa inferior em ecrãs pequenos */
-    .foot {
+    /* Espaço para a barra fixa inferior em ecrãs pequenos (só nas páginas que a têm: ver Base.astro) */
+    :global(html.com-barra) .foot {
       padding-bottom: 6rem;
     }
   }

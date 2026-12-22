@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/sections/Hero.astro';
+import Procuramos from '../../components/sections/Procuramos.astro';
+import Comissoes from '../../components/sections/Comissoes.astro';
+import Simulador from '../../components/sections/Simulador.astro';
+import Modelo from '../../components/sections/Modelo.astro';
+import Apoio from '../../components/sections/Apoio.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import Formacao from '../../components/sections/Formacao.astro';
+import Avaliacao from '../../components/sections/Avaliacao.astro';
+import Segmentos from '../../components/sections/Segmentos.astro';
+import QuemSomos from '../../components/sections/QuemSomos.astro';
+import Processo from '../../components/sections/Processo.astro';
+import Faq from '../../components/sections/Faq.astro';
+import Candidatura from '../../components/sections/Candidatura.astro';
+import { seo, menu } from '../../data/paginas/recrutamento';
+import { agencia, webPage, jobPosting, foto } from '../../lib/schema';
+import sala from '../../assets/sala-loja-dantejo-prime-setubal.jpg';
+
+const site = Astro.site!;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const imagem = await foto(sala, site);
+const jsonLd = [
+  agencia(site, imagem),
+  webPage(site, { url: pageUrl, name: seo.title, description: seo.description, image: imagem }),
+  jobPosting(site, pageUrl),
+];
+---
+<Base seo={seo} menu={menu} jsonLd={jsonLd} stickyCta>
+  <Hero />
+  <Procuramos />
+  <Comissoes />
+  <Simulador />
+  <Modelo />
+  <Apoio />
+  <CtaBand />
+  <Formacao />
+  <Avaliacao />
+  <Segmentos />
+  <QuemSomos />
+  <Processo />
+  <Faq />
+  <Candidatura />
+</Base>

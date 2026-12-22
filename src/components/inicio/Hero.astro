@@ -1,0 +1,81 @@
+---
+import { Picture } from 'astro:assets';
+import TwoTone from '../TwoTone.astro';
+import { hero } from '../../data/paginas/inicio';
+import { resolveHref, isExternal } from '../../lib/paths';
+import rececao from '../../assets/rececao-loja-dantejo-prime-setubal.jpg';
+---
+<section id="topo" class="hero" aria-labelledby="inicio-title">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">{hero.eyebrow}</p>
+      <h1 id="inicio-title" class="display-xl hero__title"><TwoTone segments={hero.title} /></h1>
+      <p class="lead hero__lead">{hero.lead}</p>
+      <div class="hero__actions">
+        <a class="btn btn--solid btn--lg" href={resolveHref(hero.ctaPrimary.href, Astro.url.pathname)}>{hero.ctaPrimary.label}</a>
+        <a class="btn btn--lg" href={resolveHref(hero.ctaSecondary.href, Astro.url.pathname)} rel={isExternal(hero.ctaSecondary.href) ? 'noopener' : undefined}>{hero.ctaSecondary.label}{isExternal(hero.ctaSecondary.href) && <>{' '}<span aria-hidden="true">↗</span></>}</a>
+      </div>
+    </div>
+    <div class="hero__media">
+      <Picture
+        src={rececao}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1200]}
+        sizes="(min-width: 91.5rem) 526px, (min-width: 60rem) 36vw, 90vw"
+        alt={hero.imageAlt}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 8vw, 7rem);
+    padding-bottom: var(--section-y);
+  }
+  .hero__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4rem);
+  }
+  .hero__title {
+    margin-top: 1.5rem;
+  }
+  .hero__lead {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .hero__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    object-position: 50% 45%;
+  }
+  @media (max-width: 29.99rem) {
+    .hero__actions {
+      flex-direction: column;
+    }
+    .hero__actions .btn {
+      width: 100%;
+    }
+  }
+  @media (min-width: 60rem) {
+    .hero__grid {
+      grid-template-columns: 7fr 5fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+    .hero__media :global(img) {
+      aspect-ratio: 4 / 5;
+      object-position: 50% 50%;
+    }
+  }
+</style>

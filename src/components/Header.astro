@@ -2,35 +2,39 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-dantejo-prime.png';
 import { site } from '../data/site';
-import { nav } from '../data/content';
-import { url } from '../lib/paths';
+import { comum } from '../data/comum';
+import { resolveHref } from '../lib/paths';
 
-// Fora da página inicial (ex.: 404) as âncoras têm de apontar para a página inicial.
-const strip = (p: string) => p.replace(/\/+$/, '');
-const isHome = strip(Astro.url.pathname) === strip(url('/'));
-const href = (h: string) => (isHome ? h : `${url('/')}${h}`);
+interface Props {
+  menu: {
+    items: { label: string; href: string }[];
+    cta: { label: string; href: string };
+  };
+}
+const { menu } = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 <div class="utility theme-ink">
   <div class="container utility__inner">
-    <p class="utility__licence">{nav.utility.licence}</p>
+    <p class="utility__licence">{comum.utility.licence}</p>
     <p class="utility__links">
       <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
-      <a href={site.mainSite.url} rel="noopener" aria-label={nav.utility.mainSiteLabel}>{nav.utility.mainSiteText}{' '}<span aria-hidden="true">↗</span></a>
+      <a href={site.mainSite.url} rel="noopener" aria-label={comum.utility.mainSiteLabel}>{comum.utility.mainSiteText}{' '}<span aria-hidden="true">↗</span></a>
     </p>
   </div>
 </div>
 <header class="bar">
   <div class="container bar__inner">
-    <a class="bar__logo" href={href('#topo')} aria-label={nav.homeLabel}>
+    <a class="bar__logo" href={resolveHref('/', pathname)} aria-label={comum.homeLabel}>
       <Image src={logo} alt={site.name} height={30} loading="eager" densities={[1, 2, 3]} />
     </a>
-    <nav class="bar__nav" aria-label={nav.sectionsLabel}>
+    <nav class="bar__nav" aria-label={comum.navLabel}>
       <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" data-toggle>
-        <span>{nav.menuLabel}</span><span class="bar__glyph" aria-hidden="true"></span>
+        <span>{comum.menuLabel}</span><span class="bar__glyph" aria-hidden="true"></span>
       </button>
       <ul class="bar__list" id="nav-panel">
-        {nav.items.map((item) => <li><a class="bar__link" href={href(item.href)}>{item.label}</a></li>)}
-        <li class="bar__cta-item"><a class="btn btn--solid btn--sm bar__cta" href={href(nav.cta.href)}>{nav.cta.label}</a></li>
+        {menu.items.map((item) => <li><a class="bar__link" href={resolveHref(item.href, pathname)}>{item.label}</a></li>)}
+        <li class="bar__cta-item"><a class="btn btn--solid btn--sm bar__cta" href={resolveHref(menu.cta.href, pathname)}>{menu.cta.label}</a></li>
       </ul>
     </nav>
   </div>
