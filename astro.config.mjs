@@ -1,12 +1,16 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Para passar para um domínio próprio: indicar o domínio em Settings → Pages →
-// Custom domain (é o que conta com GitHub Actions), definir SITE_URL com esse
-// domínio (ex.: https://recrutamento.dantejo.com) e BASE_PATH como "/".
-// O ficheiro public/CNAME é opcional.
-const site = process.env.SITE_URL || 'https://wakenac.github.io';
-const base = process.env.BASE_PATH || '/dantejo_website';
+// O endereço vem da publicação: o deploy.yml lê-o do GitHub Pages (actions/configure-pages) e passa-o
+// em SITE_URL e BASE_PATH. Sem SITE_URL (em casa, npm run dev/build), vale o endereço provisório.
+// Para mudar de domínio basta configurá-lo em Settings → Pages → Custom domain: ver README.
+// No GitHub Actions o SITE_URL tem de chegar: sem ele, a build sairia para o endereço provisório e,
+// com domínio próprio, o site publicado ficava sem imagens nem ligações.
+if (process.env.GITHUB_ACTIONS === 'true' && !process.env.SITE_URL) {
+  throw new Error('SITE_URL vazio no GitHub Actions: o deploy.yml tem de ter o passo actions/configure-pages (id "pages") antes do withastro/action.');
+}
+const site = (process.env.SITE_URL || 'https://wakenac.github.io').replace(/^http:/, 'https:');
+const base = process.env.SITE_URL ? process.env.BASE_PATH || '/' : '/dantejo_website';
 
 export default defineConfig({
   site,

@@ -2,7 +2,7 @@
  * Configuração central do site.
  *
  * Tudo o que depende da marca, dos contactos ou de integrações externas vive
- * aqui. O domínio e o caminho base ficam em `astro.config.mjs`.
+ * aqui. O domínio e o caminho base vêm do GitHub Pages (ver `astro.config.mjs` e o README).
  */
 
 const mainSite = 'https://www.dantejo.com';

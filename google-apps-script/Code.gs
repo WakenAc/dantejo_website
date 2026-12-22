@@ -15,8 +15,7 @@ const MIN_FILL_MS = 2500; // envios mais rápidos do que isto (via JS) são trat
 const MAX_PER_HOUR = 60; // travão contra inundação da folha
 const GROW_ROWS = 200; // linhas acrescentadas quando a folha chega ao fim
 // Só estes endereços recebem o link "Voltar à página" (o parâmetro origem vem do cliente).
-// Atualizar quando o site passar para domínio próprio.
-const ALLOWED_ORIGINS = ['https://wakenac.github.io/'];
+const ALLOWED_ORIGINS = ['https://www.dantejo.pt/', 'https://dantejo.pt/', 'https://wakenac.github.io/'];
 
 const HEADERS = [
   'Data',

@@ -13,7 +13,10 @@ npm install        # instala as dependências (só à primeira vez)
 npm run dev        # servidor local em http://localhost:4321/dantejo_website/
 npm run build      # gera o site final na pasta dist/
 npm run preview    # serve a pasta dist/ para uma última verificação
+node scripts/verificar.mjs [pasta]   # verifica uma build já feita (por omissão, dist/)
 ```
+
+O `npm run build` já corre `scripts/verificar.mjs` a seguir ao Astro: confirma que cada página tem um só `<h1>`, título e descrição únicos, canonical e og:image certos, âncoras e ligações internas válidas, imagens, ícones e fontes presentes na build, dados estruturados (JSON-LD) válidos e com a agência sempre com o mesmo identificador, e sitemap e robots.txt coerentes. Se encontrar erros, a build falha. O resultado começa pela linha `verificar: N páginas, M erro(s) · <endereço>`, que mostra também o endereço para que a build foi feita, e por baixo vem um erro por linha.
 
 ## Onde editar
 
@@ -26,22 +29,38 @@ npm run preview    # serve a pasta dist/ para uma última verificação
 | Cores e tipografia | `src/styles/global.css` (variáveis no topo do ficheiro) |
 | Estrutura e estilo de cada secção | um componente por secção: `src/components/inicio/` (página inicial) e `src/components/sections/` (recrutamento) |
 | Dados estruturados (JSON-LD) | `src/lib/schema.ts` |
-| Endereço do site e caminho base | `astro.config.mjs` |
+| Endereço do site e caminho base | No GitHub, em **Settings → Pages** (a publicação lê-o daí; ver "Mudar para domínio próprio"). Em `astro.config.mjs` fica só o endereço provisório, usado em `npm run dev` e `npm run build` em casa |
 
 ## Publicar no GitHub Pages
 
 1. No repositório, abrir **Settings → Pages**.
 2. Em **Source**, escolher **GitHub Actions**.
 3. Cada `push` para o ramo `main` executa `.github/workflows/deploy.yml`, que constrói e publica o site. O progresso vê-se no separador **Actions**.
-4. O site fica em `https://wakenac.github.io/dantejo_website/` e a página de recrutamento em `https://wakenac.github.io/dantejo_website/recrutamento/`.
+4. O endereço do site não está escrito no código: o passo `actions/configure-pages` pergunta-o ao GitHub Pages e passa-o ao Astro (`SITE_URL` e `BASE_PATH`). Enquanto não houver domínio próprio, o site fica em `https://wakenac.github.io/dantejo_website/` e a página de recrutamento em `https://wakenac.github.io/dantejo_website/recrutamento/`.
+5. O `npm run build` corre `scripts/verificar.mjs` depois do Astro. Se a verificação falhar, a build falha e **o deploy não avança**: o site publicado continua na versão anterior. O erro vê-se em **Actions →** a execução em causa **→** job **build** (a linha `verificar: N páginas, M erro(s) · <endereço>` e, por baixo, um erro por linha).
 
-### Mudar para domínio próprio
+### Mudar para domínio próprio (www.dantejo.pt)
 
-1. No fornecedor do domínio, criar um registo DNS do tipo `CNAME` do (sub)domínio escolhido (por exemplo `recrutamento.dantejo.com`) para `wakenac.github.io`.
-2. Em **Settings → Pages → Custom domain**, escrever o domínio e guardar. Com a publicação por GitHub Actions, é este o passo que conta: é aqui que o GitHub associa o domínio ao site e emite o certificado. Quando o certificado estiver emitido, ativar **Enforce HTTPS**.
-3. Definir `SITE_URL` (por exemplo `https://recrutamento.dantejo.com`) e `BASE_PATH=/`. Há duas formas: alterar os valores por omissão no topo de `astro.config.mjs`, ou definir ambos como variáveis `env` no passo de construção de `.github/workflows/deploy.yml`.
-4. Opcional: criar o ficheiro `public/CNAME` com uma única linha, o domínio. Não é necessário para a publicação por GitHub Actions; serve apenas para o domínio constar também no repositório.
-5. No Apps Script, atualizar `ALLOWED_ORIGINS` (no topo de `Code.gs`) com o novo endereço do site, por exemplo `https://recrutamento.dantejo.com/`, e publicar uma nova versão (**Implementar → Gerir implementações → Editar → Nova versão**). Sem isto, a página de confirmação do formulário sem JavaScript deixa de mostrar o link "Voltar à página".
+Não é preciso mexer no código: a build vai buscar o novo endereço ao GitHub Pages. A ordem dos passos conta: o site atual continua no ar até ao passo 3 e só fica uns minutos sem imagens, entre o passo 3 e o fim do passo 4.
+
+Antes de começar, se o Vigia estiver instalado, executar `vigiaDesinstalar` (ver "Vigia do site"). A partir do passo 3, o endereço provisório passa a reencaminhar para `www.dantejo.pt` e, até ao passo 6, o Vigia estaria a verificar um endereço que já não é o do site.
+
+1. **Verificar o domínio (antes de tudo).** No GitHub, clicar na fotografia de perfil (canto superior direito) → **Settings** → **Pages**. São as definições da conta, não as do repositório: é aí que está **Add a domain**. Escrever `dantejo.pt` (o domínio principal, que cobre também o `www`), criar na Amen o registo `TXT` indicado e, quando estiver visível, clicar em **Verify**. Só passar ao passo seguinte com o domínio verificado. Não apagar esse `TXT` depois: sem ele, o domínio deixa de estar verificado e outra conta GitHub pode associá-lo a outro site.
+2. **DNS na Amen.** Hoje o domínio mostra a página de espera da Amen: um registo `A` do domínio principal para `81.88.57.70` e, no `www`, um `CNAME` para `onstatic-pt.setupdns.net`. Esses dois saem:
+   - no domínio principal (`dantejo.pt`, nome `@` ou em branco), apagar o `A` para `81.88.57.70` e criar quatro registos `A` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) e quatro `AAAA` (`2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`);
+   - no `www`, alterar o `CNAME` que já existe para `wakenac.github.io` (não criar um segundo).
+
+   Não mexer em mais nenhum registo: o `MX`, o `TXT` do SPF, o `_dmarc` e os `CNAME` `mail`, `webmail` e `smtp` são os do email, e o `TXT` `_github-pages-challenge-…` é o da verificação. O `CNAME` `ftp` aponta para o domínio principal e passa também a dar no GitHub; com o domínio verificado, ninguém o pode usar, e se não servir para nada pode ser apagado.
+
+   Só avançar quando `http://www.dantejo.pt` mostrar a página "Site not found · GitHub Pages" em vez da da Amen (os registos antigos podem durar 15 minutos), ou quando `nslookup www.dantejo.pt` mostrar `wakenac.github.io`.
+3. **Domínio no repositório.** No repositório, **Settings → Pages → Custom domain**: escrever `www.dantejo.pt` e **Save**. A partir daqui, os endereços `wakenac.github.io/dantejo_website/…` redirecionam para os mesmos caminhos em `www.dantejo.pt`.
+4. **Nova publicação, logo a seguir.** Em **Actions → "Deploy to GitHub Pages" → Run workflow**. A build lê o domínio novo e gera o site para `https://www.dantejo.pt/` (canonical, sitemap, robots.txt, dados estruturados); no registo da execução, a linha `verificar:` mostra esse endereço. Até esta publicação acabar (1 a 3 minutos), o domínio mostra a versão anterior, sem imagens nem ligações certas. No fim, abrir `http://www.dantejo.pt/recrutamento/` e recarregar com Ctrl+F5 (as páginas ficam até 10 minutos em cache): as fotografias têm de aparecer e o menu tem de levar às outras páginas; se não, correr o workflow outra vez.
+5. **HTTPS.** Quando o certificado estiver emitido (normalmente em menos de uma hora; o GitHub admite até 24 horas), ativar **Enforce HTTPS** em **Settings → Pages**. Se ao fim de umas horas a opção continuar indisponível, clicar em **Remove** no Custom domain, voltar a escrever `www.dantejo.pt` e **Save**: o pedido do certificado recomeça. Só divulgar o endereço novo depois disto.
+6. **Apps Script e Vigia.** No editor do Apps Script, ver se a linha `ALLOWED_ORIGINS`, no topo do `Code.gs`, já inclui `'https://www.dantejo.pt/'`. Se não incluir, substituir só essa linha pela do `Code.gs` do repositório (colar o ficheiro inteiro apagaria o `NOTIFY_EMAIL`) e publicar uma nova versão (**Implementar → Gerir implementações**, clicar no lápis, em **Versão** escolher **Nova versão** e **Implementar**): o script em produção só muda com uma versão nova. Sem isto, a página de confirmação que aparece a quem envia o formulário sem JavaScript fica sem a ligação "Voltar à página". Se o Vigia estava instalado, mudar `VIGIA_SITE` para `'https://www.dantejo.pt/'` e executar `vigiaInstalar`.
+
+Depois disto, refazer os passos de "SEO depois de publicar" para o novo endereço.
+
+**Para voltar atrás.** Em **Settings → Pages → Custom domain**, clicar em **Remove** e, logo a seguir, **Actions → "Deploy to GitHub Pages" → Run workflow**: sem domínio próprio, a build volta a ser feita para `https://wakenac.github.io/dantejo_website/`. Sem esta nova publicação, o endereço provisório fica com a versão do domínio, sem imagens e com as ligações partidas. O DNS pode ficar como está enquanto o domínio estiver verificado (passo 1); se não estiver, apagar na Amen os registos que apontam para o GitHub. Quem já foi redirecionado pode continuar a ir parar a `www.dantejo.pt` até limpar a cache do navegador. Se o Vigia estava instalado, no editor do Apps Script confirmar que `VIGIA_SITE` é `'https://wakenac.github.io/dantejo_website/'` (repor, se já tiver sido mudado no passo 6) e executar `vigiaInstalar`. Sem isto, o site fica sem vigia ou, se o passo 6 já tiver sido feito, o Vigia continua a verificar `www.dantejo.pt` e envia um aviso de site em baixo que não acaba.
 
 ## Ligar o formulário ao Google Sheets
 
@@ -112,6 +131,39 @@ Se `NOTIFY_EMAIL` estiver preenchido, o script envia um email curto, com os dado
 ### Proteção de dados
 
 A folha contém dados pessoais. Partilhá-la apenas com quem precisa de a consultar, não a tornar pública e apagar candidaturas antigas quando já não forem necessárias, ou a pedido de quem as enviou (o formulário promete isso por email).
+
+## Vigia do site
+
+O `google-apps-script/Vigia.gs` abre a página inicial e a de recrutamento a cada 15 minutos. Se alguma deixar de responder (estado diferente de 200, ou sem o texto "Dantejo Prime") em 2 verificações seguidas, envia um email a avisar que o site está em baixo; quando volta a responder, envia outro. Não envia nada nas verificações normais. É gratuito e corre na conta Google da empresa.
+
+### Como instalar
+
+1. Com a conta Google da empresa, abrir o projeto Apps Script da folha de candidaturas (**Extensões → Apps Script**, Extensions → Apps Script). O acionador fica dessa conta e os avisos saem dela.
+2. Ao lado de **Ficheiros** (Files), clicar em **+ → Script** e chamar-lhe `Vigia`.
+3. Apagar o conteúdo e colar o de `google-apps-script/Vigia.gs`.
+4. Preencher `VIGIA_EMAIL` com o email que deve receber os avisos. Confirmar que `VIGIA_SITE` tem o endereço atual do site (com `/` no fim).
+5. Guardar, escolher `vigiaInstalar` na lista ao lado de **Executar** (Run) e clicar em **Executar**.
+6. Aceitar as autorizações, como no passo 7 de "Ligar o formulário ao Google Sheets". Se o ecrã mostrar uma caixa por permissão, marcar todas: sem a de ligar a serviços externos (Connect to an external service) o Vigia não consegue abrir o site, sem a de enviar email (Send email as you) não consegue avisar e sem a de correr sem estar presente (Allow this application to run when you are not present) o acionador não corre. Se faltar alguma, `vigiaInstalar` volta a pedi-la e pára.
+
+A função apaga o acionador anterior, cria um novo de 15 em 15 minutos e faz logo uma primeira verificação. Não é preciso implementar nada como app da Web.
+
+### Como confirmar que está a funcionar
+
+- À esquerda no editor, em **Acionadores** (Triggers, o ícone do relógio), aparece `vigiaVerificar`, com base no tempo, de 15 em 15 minutos.
+- Em **Execuções** (Executions) aparece uma linha por verificação. Ao abri-la, o registo diz "Tudo bem: todas as páginas responderam." ou quais as páginas com problema e porquê.
+- Se o próprio Vigia falhar (por exemplo, por lhe faltar uma autorização), a Google envia à conta um email em inglês com o resumo das falhas.
+
+### Como testar
+
+1. No `Vigia.gs`, trocar temporariamente `VIGIA_PAGINAS` para `['nao-existe/']` e `VIGIA_FALHAS` para `1`.
+2. Executar `vigiaVerificar`. Deve chegar o email "Site da Dantejo Prime em baixo".
+3. Repor `['', 'recrutamento/']` e `2`, guardar e executar `vigiaVerificar` outra vez. Deve chegar o email "Site da Dantejo Prime voltou a responder".
+
+### Como parar
+
+Executar `vigiaDesinstalar` com a mesma conta que executou `vigiaInstalar`: outra conta não vê esse acionador e a função termina sem apagar nada. Para confirmar, em **Acionadores** (Triggers), `vigiaVerificar` já não deve aparecer. Para voltar a ligar, executar `vigiaInstalar`.
+
+Na mudança para `www.dantejo.pt`, seguir "Mudar para domínio próprio": desinstalar antes de começar e, com o HTTPS já ativo, mudar `VIGIA_SITE` para `'https://www.dantejo.pt/'` e voltar a instalar. Se for preciso voltar atrás, ver "Para voltar atrás".
 
 ## SEO depois de publicar
 
