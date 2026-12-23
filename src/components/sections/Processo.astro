@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import SectionHead from '../SectionHead.astro';
 import { processo } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 import sala from '../../assets/sala-reunioes-dantejo-prime-setubal.jpg';
 ---
 <section id={processo.id} class="section" aria-labelledby="processo-title">
@@ -30,7 +31,7 @@ import sala from '../../assets/sala-reunioes-dantejo-prime-setubal.jpg';
       </div>
       <div class="closing__body">
         <p class="display-m closing__text">{processo.closing}</p>
-        <a class="btn btn--solid btn--lg" href={processo.cta.href}>{processo.cta.label}</a>
+        <a class="btn btn--solid btn--lg" href={resolveHref(processo.cta.href, Astro.url.pathname)}>{processo.cta.label}</a>
       </div>
     </div>
   </div>

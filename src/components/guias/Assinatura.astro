@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { Autor } from '../../data/autores';
+import { guia } from '../../data/paginas/guias';
+import { porExtenso, dataCurta } from '../../lib/guias';
+
+interface Props {
+  autor: Autor;
+  publicado: Date;
+  revisto?: Date;
+}
+const { autor, publicado, revisto } = Astro.props;
+---
+<div class="assinatura">
+  {autor.retrato && (
+    <Image class="assinatura__retrato" src={autor.retrato} alt={guia.retratoAlt.replace('{nome}', autor.nome)} width={72} height={72} fit="cover" densities={[1, 2, 3]} loading="eager" />
+  )}
+  <div>
+    <p class="title">{autor.nome}</p>
+    <p class="small muted">{autor.cargo}</p>
+    <p class="small muted">
+      {guia.publicado}{' '}<time datetime={dataCurta(publicado)}>{porExtenso(publicado)}</time>
+      {revisto && <>{' · '}{guia.revisto}{' '}<time datetime={dataCurta(revisto)}>{porExtenso(revisto)}</time></>}
+    </p>
+  </div>
+</div>
+
+<style>
+  .assinatura {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .assinatura :global(.assinatura__retrato) {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+  }
+  time {
+    white-space: nowrap;
+  }
+</style>

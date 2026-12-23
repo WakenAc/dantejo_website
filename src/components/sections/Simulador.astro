@@ -1,6 +1,7 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import { simulador as s } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 import { simular, saidas, eur, contactosPorDia, PERGUNTA_ATE, notaEscalao, faturacaoTrimestre } from '../../lib/simulador';
 
 const c = s.controls;
@@ -116,7 +117,7 @@ const funnel = [
         <p>{s.credito.text}{' '}<span class="nowrap"><span class="display-s" data-out="creditoMensal">{out.creditoMensal}</span>{' '}{s.credito.suffix}</span></p>
         <p class="muted">{s.pleno}</p>
       </div>
-      <p class="closing__cta"><a class="btn btn--solid btn--lg" href={s.cta.href}>{s.cta.label}</a></p>
+      <p class="closing__cta"><a class="btn btn--solid btn--lg" href={resolveHref(s.cta.href, Astro.url.pathname)}>{s.cta.label}</a></p>
       <p class="small muted closing__note">{s.disclaimer}</p>
     </div>
 

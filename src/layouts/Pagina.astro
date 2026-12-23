@@ -1,0 +1,68 @@
+---
+/** Página interior do recrutamento: percurso, título, conteúdo e o formulário no fim. */
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+import Percurso from '../components/Percurso.astro';
+import TwoTone from '../components/TwoTone.astro';
+import Candidatura from '../components/sections/Candidatura.astro';
+import { menu } from '../data/paginas/recrutamento';
+import { comum } from '../data/comum';
+import type { Segment } from '../data/texto';
+import { absoluteUrl } from '../lib/paths';
+import { agencia, webPage, percurso, foto } from '../lib/schema';
+import sala from '../assets/sala-loja-dantejo-prime-setubal.jpg';
+
+interface Props {
+  seo: ComponentProps<typeof Base>['seo'];
+  /** Nome curto, no percurso: «Comissões». */
+  nome: string;
+  cabecalho: { eyebrow: string; title: Segment[]; lead: string };
+  /** Só nos guias: datas para og:article. */
+  artigo?: { publicado: string; revisto?: string };
+  /** Nós próprios da página, além da agência, da WebPage e do percurso. */
+  jsonLd?: Record<string, unknown>[];
+}
+const { seo, nome, cabecalho, artigo, jsonLd = [] } = Astro.props;
+
+const site = Astro.site!;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const passos = [{ label: comum.percurso.recrutamento, href: '/recrutamento/' }, { label: nome }];
+const nos = [
+  agencia(site, await foto(sala, site)),
+  webPage(site, { url: pageUrl, name: seo.title, description: seo.description, percurso: true }),
+  percurso(pageUrl, passos.map((p) => ({ name: p.label, url: p.href ? absoluteUrl(p.href, site) : pageUrl }))),
+  ...jsonLd,
+];
+// O botão do cabeçalho leva ao formulário da própria página.
+const menuLocal = { ...menu, cta: { ...menu.cta, href: menu.stickyCta.href } };
+---
+<Base seo={seo} menu={menuLocal} jsonLd={nos} artigo={artigo} stickyCta>
+  <section id="topo" class="topo" aria-labelledby="topo-title">
+    <div class="container">
+      <Percurso passos={passos} />
+      <p class="eyebrow topo__eyebrow">{cabecalho.eyebrow}</p>
+      <h1 id="topo-title" class="display-l topo__title"><TwoTone segments={cabecalho.title} /></h1>
+      <p class="lead topo__lead">{cabecalho.lead}</p>
+      <slot name="topo" />
+    </div>
+  </section>
+  <slot />
+  <Candidatura />
+</Base>
+
+<style>
+  .topo {
+    padding-top: 1.5rem;
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .topo__eyebrow {
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+  .topo__title {
+    max-width: 62rem;
+    margin-top: 1.5rem;
+  }
+  .topo__lead {
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+  }
+</style>

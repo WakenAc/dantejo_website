@@ -1,10 +1,11 @@
 ---
 import { ctaBand } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 ---
 <div class="panel cta-band">
   <div class="container cta-band__inner">
     <p class="display-m cta-band__text">{ctaBand.text}</p>
-    <a class="btn btn--solid btn--lg" href={ctaBand.cta.href}>{ctaBand.cta.label}</a>
+    <a class="btn btn--solid btn--lg" href={resolveHref(ctaBand.cta.href, Astro.url.pathname)}>{ctaBand.cta.label}</a>
   </div>
 </div>
 

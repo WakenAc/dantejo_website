@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { resolveHref } from '../lib/paths';
 
 interface Props {
   cta: { label: string; href: string; call: string; callLabel: string };
@@ -7,7 +8,7 @@ interface Props {
 const { cta } = Astro.props;
 ---
 <div class="sticky" data-sticky-cta hidden>
-  <a class="btn btn--peach sticky__main" href={cta.href}>{cta.label}</a>
+  <a class="btn btn--peach sticky__main" href={resolveHref(cta.href, Astro.url.pathname)}>{cta.label}</a>
   <a class="btn sticky__call" href={`tel:${site.phone.e164}`} aria-label={cta.callLabel}>{cta.call}</a>
 </div>
 
@@ -42,7 +43,8 @@ const { cta } = Astro.props;
   .sticky__call {
     flex: none;
   }
-  @media (min-width: 48rem) {
+  /* Também sai com o ecrã muito baixo (ampliação a 400%): com o cabeçalho, tapava o texto quase todo. */
+  @media (min-width: 48rem), (max-height: 20rem) {
     .sticky {
       display: none;
     }

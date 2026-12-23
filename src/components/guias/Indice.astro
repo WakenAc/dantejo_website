@@ -1,0 +1,74 @@
+---
+import { guia } from '../../data/paginas/guias';
+
+interface Props {
+  itens: { id: string; title: string }[];
+}
+const { itens } = Astro.props;
+---
+<nav class="indice indice--estreito" aria-label={guia.indice}>
+  <details class="acc">
+    <summary>
+      <span class="title">{guia.indice}</span>
+      <span class="acc__icon" aria-hidden="true"></span>
+    </summary>
+    <div class="acc__body">
+      <ol class="indice__lista">
+        {itens.map((i) => <li><a href={`#${i.id}`}>{i.title}</a></li>)}
+      </ol>
+    </div>
+  </details>
+</nav>
+<nav class="indice indice--largo" aria-label={guia.indice}>
+  <p class="eyebrow">{guia.indice}</p>
+  <ol class="indice__lista">
+    {itens.map((i) => <li><a href={`#${i.id}`}>{i.title}</a></li>)}
+  </ol>
+</nav>
+
+<style>
+  .indice__lista {
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 1px solid var(--line);
+  }
+  .indice__lista a {
+    display: block;
+    padding-block: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .indice__lista a:hover,
+  .indice__lista a:focus-visible {
+    color: var(--text);
+  }
+  .indice--estreito a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .indice--largo {
+    display: none;
+  }
+  @media (min-width: 62rem) {
+    .indice--estreito {
+      display: none;
+    }
+    .indice--largo {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 3rem);
+      overflow-y: auto;
+      /* A folga deixa ver o contorno do foco, que o `overflow` cortava. */
+      margin: -5px;
+      padding: 5px;
+    }
+    .indice--largo .indice__lista {
+      margin-top: 1.25rem;
+    }
+  }
+</style>

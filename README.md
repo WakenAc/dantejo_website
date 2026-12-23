@@ -2,7 +2,7 @@
 
 ## O que é
 
-Site estático, em português de Portugal, da Dantejo Prime, imobiliária em Setúbal. Tem uma página inicial curta (`/`) e a página que recruta consultores imobiliários com experiência (`/recrutamento/`). É feito com Astro e publicado no GitHub Pages; os pedidos do formulário de candidatura seguem para uma folha Google Sheets.
+Site estático, em português de Portugal, da Dantejo Prime, imobiliária em Setúbal. Tem uma página inicial curta (`/`) e a página que recruta consultores imobiliários com experiência (`/recrutamento/`), e está preparado para páginas interiores e guias em `/recrutamento/<nome>/`. É feito com Astro e publicado no GitHub Pages; os pedidos do formulário de candidatura seguem para uma folha Google Sheets.
 
 ## Desenvolvimento local
 
@@ -16,20 +16,47 @@ npm run preview    # serve a pasta dist/ para uma última verificação
 node scripts/verificar.mjs [pasta]   # verifica uma build já feita (por omissão, dist/)
 ```
 
-O `npm run build` já corre `scripts/verificar.mjs` a seguir ao Astro: confirma que cada página tem um só `<h1>`, título e descrição únicos, canonical e og:image certos, âncoras e ligações internas válidas, imagens, ícones e fontes presentes na build, dados estruturados (JSON-LD) válidos e com a agência sempre com o mesmo identificador, e sitemap e robots.txt coerentes. Se encontrar erros, a build falha. O resultado começa pela linha `verificar: N páginas, M erro(s) · <endereço>`, que mostra também o endereço para que a build foi feita, e por baixo vem um erro por linha.
+O `npm run build` já corre `scripts/verificar.mjs` a seguir ao Astro: confirma que cada página tem um só `<h1>`, título e descrição únicos, canonical e og:image certos, âncoras e ligações internas válidas, imagens, ícones e fontes presentes na build, dados estruturados (JSON-LD) válidos e com a agência sempre com o mesmo identificador, e sitemap e robots.txt coerentes. Nas páginas interiores confirma também o percurso e o formulário; nos guias, o autor, as datas e que nada do modelo ficou por preencher. Se encontrar erros, a build falha. O resultado começa pela linha `verificar: N páginas, M erro(s) · <endereço>`, que mostra também o endereço para que a build foi feita, e por baixo vem um erro por linha.
+
+Enquanto não houver nenhum guia publicado, o Astro avisa que não encontrou ficheiros em `src/content/guias` e que a coleção está vazia. É normal.
 
 ## Onde editar
 
 | O quê | Onde |
 |---|---|
 | Textos de cada página (títulos, parágrafos, perguntas frequentes, mensagens do formulário, título e descrição para o Google) | `src/data/paginas/inicio.ts` (página inicial) e `src/data/paginas/recrutamento.ts` (recrutamento) |
+| Guias (`/recrutamento/<nome>/`) | um ficheiro Markdown por guia em `src/content/guias/` (ver "Páginas interiores e guias"); os rótulos fixos estão em `src/data/paginas/guias.ts` e quem assina em `src/data/autores.ts` |
 | Cabeçalho, rodapé e página 404 | `src/data/comum.ts` |
 | Contactos, ligações, dados legais da empresa, endereço do formulário | `src/data/site.ts` |
 | Pressupostos do simulador de ganhos (split, comissão média, taxas de conversão) | `src/lib/simulador.ts`; as frases que os descrevem estão em `simulador.assumptions`, em `src/data/paginas/recrutamento.ts`, e têm de ser alteradas em conjunto |
 | Cores e tipografia | `src/styles/global.css` (variáveis no topo do ficheiro) |
-| Estrutura e estilo de cada secção | um componente por secção: `src/components/inicio/` (página inicial) e `src/components/sections/` (recrutamento) |
+| Estrutura e estilo de cada secção | um componente por secção: `src/components/inicio/` (página inicial), `src/components/sections/` (recrutamento) e `src/components/guias/` (guias); o que as páginas interiores têm em comum está em `src/layouts/Pagina.astro` |
 | Dados estruturados (JSON-LD) | `src/lib/schema.ts` |
 | Endereço do site e caminho base | No GitHub, em **Settings → Pages** (a publicação lê-o daí; ver "Mudar para domínio próprio"). Em `astro.config.mjs` fica só o endereço provisório, usado em `npm run dev` e `npm run build` em casa |
+
+## Páginas interiores e guias
+
+As páginas em `/recrutamento/<nome>/` usam todas `src/layouts/Pagina.astro`: o percurso no topo ("Recrutamento › Nome"), o título, o conteúdo e, no fim, o formulário de candidatura, para onde levam os botões "Marcar conversa". Há dois tipos: os guias, escritos em Markdown, e as outras páginas, feitas com componentes.
+
+### Publicar um guia
+
+O repositório é público: um guia só entra aqui depois de aprovado por quem o assina.
+
+1. Copiar `src/content/guias/_modelo.md` para a mesma pasta, com outro nome. O nome do ficheiro é o endereço da página (`mudar-de-imobiliaria.md` fica em `/recrutamento/mudar-de-imobiliaria/`): minúsculas sem acentos, números e hífenes. Depois de publicado, não o mudar.
+2. Preencher o cabeçalho e o texto. Os comentários do modelo explicam cada campo; o corpo mostra como se escrevem as ligações, as tabelas e as caixas de destaque. O índice, as fontes no fim da página, a assinatura e os dados estruturados são gerados a partir daí.
+3. Quem assina tem de estar em `src/data/autores.ts`. Para mostrar a fotografia, pô-la em `src/assets/` (quadrada, com 216 px de lado ou mais), importá-la nesse ficheiro e juntá-la ao autor, no campo `retrato`.
+4. Se o guia tiver um ficheiro para descarregar, pô-lo em `public/ficheiros/` e ligá-lo no texto só com o caminho: `/ficheiros/nome.xlsx`.
+5. Correr `npm run build`. Um campo em falta ou mal escrito pára a build e a mensagem diz qual é.
+
+O guia entra sozinho na secção "Guias" de `/recrutamento/`, antes das perguntas frequentes, e no sitemap. Sem guias, a secção não aparece.
+
+Depois de uma revisão a sério do texto e das fontes, acrescentar `revisto:` com a data e atualizar `fontes.consultadas`. As datas só mudam quando o conteúdo muda: aparecem na página e nos dados estruturados.
+
+### Acrescentar outra página interior
+
+1. Pôr os textos em `src/data/paginas/<nome>.ts`, com o seu `seo` (`title`, `description`, `ogImage` e `ogImageAlt`), como em `inicio.ts`.
+2. Criar `src/pages/recrutamento/<nome>.astro` com `<Pagina seo={…} nome="…" cabecalho={…}>` e as secções lá dentro. O `nome` é o que aparece no percurso; o `cabecalho` leva `eyebrow`, `title` e `lead`, escritos como no `hero` de `recrutamento.ts`.
+3. Ligar a página a partir de outra (menu, texto ou botão; no menu não cabem mais de cinco entradas). O verificador não deixa publicar uma página para onde nenhuma outra aponta.
 
 ## Publicar no GitHub Pages
 

@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Pagina from '../../layouts/Pagina.astro';
+import Assinatura from '../../components/guias/Assinatura.astro';
+import Indice from '../../components/guias/Indice.astro';
+import Prosa from '../../components/guias/Prosa.astro';
+import Fontes from '../../components/guias/Fontes.astro';
+import { autores } from '../../data/autores';
+import { guia as rotulos } from '../../data/paginas/guias';
+import { seo as partilha } from '../../data/paginas/inicio';
+import { espacos } from '../../data/texto';
+import { listarGuias, doisTons, dataComHora, type Guia } from '../../lib/guias';
+import { artigo, fotosArtigo } from '../../lib/schema';
+import sala from '../../assets/sala-reunioes-dantejo-prime-setubal.jpg';
+
+export async function getStaticPaths() {
+  return (await listarGuias()).map((guia) => ({ params: { guia: guia.id }, props: { guia } }));
+}
+
+const { guia } = Astro.props as { guia: Guia };
+const { data } = guia;
+const { Content, headings } = await render(guia);
+
+const site = Astro.site!;
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const datas = { publicado: dataComHora(data.publicado), revisto: data.revisto && dataComHora(data.revisto) };
+const seo = { ...data.seo, ogImage: partilha.ogImage, ogImageAlt: partilha.ogImageAlt };
+const indice = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, title: h.text })),
+  { id: rotulos.fontes.id, title: rotulos.fontes.title },
+];
+const no = artigo(site, {
+  url: pageUrl,
+  titulo: data.title,
+  descricao: data.seo.description,
+  imagens: await fotosArtigo(sala, site),
+  ...datas,
+  autor: { id: data.autor, ...autores[data.autor] },
+  fontes: data.fontes.lista,
+});
+---
+<Pagina seo={seo} nome={data.nome} cabecalho={{ eyebrow: rotulos.eyebrow, title: doisTons(data.title), lead: espacos(data.lead) }} artigo={datas} jsonLd={[no]}>
+  <Assinatura slot="topo" autor={autores[data.autor]} publicado={data.publicado} revisto={data.revisto} />
+  <article class="panel" aria-labelledby="topo-title">
+    <div class="container guia">
+      <Indice itens={indice} />
+      <div class="guia__corpo">
+        <Prosa><Content /></Prosa>
+        <Fontes consultadas={data.fontes.consultadas} lista={data.fontes.lista} />
+      </div>
+    </div>
+  </article>
+</Pagina>
+
+<style>
+  .guia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .guia__corpo {
+    min-width: 0;
+  }
+  @media (min-width: 62rem) {
+    .guia {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: clamp(2.5rem, 6vw, 6rem);
+    }
+  }
+</style>

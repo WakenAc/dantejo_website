@@ -65,7 +65,7 @@ export function website(siteUrl: URL): Node {
 
 export function webPage(
   siteUrl: URL,
-  page: { url: string; name: string; description: string; image: string },
+  page: { url: string; name: string; description: string; image?: string; percurso?: boolean },
 ): Node {
   const ids = siteIds(siteUrl);
   return {
@@ -77,7 +77,65 @@ export function webPage(
     inLanguage: site.lang,
     isPartOf: { '@id': ids.website },
     about: { '@id': ids.agencia },
-    primaryImageOfPage: { '@type': 'ImageObject', url: page.image },
+    ...(page.image && { primaryImageOfPage: { '@type': 'ImageObject', url: page.image } }),
+    ...(page.percurso && { breadcrumb: { '@id': `${page.url}#percurso` } }),
+  };
+}
+
+/** Tira os espaços inseparáveis e os separadores invisíveis, que só servem o ecrã. */
+const limpo = (s: string) => s.replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
+
+export function percurso(pageUrl: string, passos: { name: string; url: string }[]): Node {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${pageUrl}#percurso`,
+    itemListElement: passos.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: limpo(p.name), item: p.url })),
+  };
+}
+
+/** A mesma fotografia, cortada ao centro nas três proporções que o Google pede para artigos (16:9, 4:3 e 1:1). */
+export async function fotosArtigo(src: ImageMetadata, siteUrl: URL): Promise<string[]> {
+  return Promise.all(
+    [675, 900, 1200].map(async (height) => {
+      const img = await getImage({ src, width: 1200, height, fit: 'cover', format: 'jpg' });
+      return new URL(img.src, siteUrl).href;
+    }),
+  );
+}
+
+export function artigo(
+  siteUrl: URL,
+  a: {
+    url: string;
+    titulo: string;
+    descricao: string;
+    imagens: string[];
+    publicado: string;
+    revisto?: string;
+    autor: { id: string; nome: string; cargo: string };
+    fontes: { texto: string; url: string }[];
+  },
+): Node {
+  const ids = siteIds(siteUrl);
+  return {
+    '@type': 'Article',
+    '@id': `${a.url}#artigo`,
+    headline: limpo(a.titulo),
+    description: limpo(a.descricao),
+    image: a.imagens,
+    datePublished: a.publicado,
+    dateModified: a.revisto ?? a.publicado,
+    inLanguage: site.lang,
+    mainEntityOfPage: { '@id': `${a.url}#webpage` },
+    author: {
+      '@type': 'Person',
+      '@id': `${ids.home}#${a.autor.id}`,
+      name: limpo(a.autor.nome),
+      jobTitle: limpo(a.autor.cargo),
+      worksFor: { '@id': ids.agencia },
+    },
+    publisher: { '@id': ids.agencia },
+    citation: a.fontes.map((f) => ({ '@type': 'CreativeWork', name: limpo(f.texto), url: f.url })),
   };
 }
 

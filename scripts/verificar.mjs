@@ -19,7 +19,7 @@
  * Em cada página:
  *  - um único <h1>, <title> e meta description presentes;
  *  - páginas indexáveis (sem noindex): título e descrição únicos, canonical igual ao
- *    endereço público da página, og:image presente e o ficheiro existe na build;
+ *    endereço público da página, og:image com uma imagem que existe na build e og:image:alt;
  *  - a 404.html tem de ser noindex;
  *  - JSON-LD válido e sem FAQPage; "@id" próprios a começar na raiz do site, e os da
  *    agência e do site iguais a <raiz>#agencia e <raiz>#website; WebSite só (e sempre) na
@@ -31,9 +31,19 @@
  *  - ligações internas: ficheiro existente, dentro do caminho base, e âncoras (#x) que
  *    existem na página de destino;
  *  - ícones, fontes, imagens (src e srcset), scripts e twitter:image do próprio site:
- *    dentro do caminho base e presentes na build.
- * No conjunto: sitemap-0.xml lista exatamente as páginas indexáveis, o sitemap-index.xml
- * aponta para ele e o robots.txt aponta para o sitemap-index.xml.
+ *    dentro do caminho base e presentes na build;
+ *  - cada "id" uma só vez; títulos do <main> a começar no <h1> e sem níveis saltados;
+ *  - nenhum marcador "[[...]]" do modelo dos guias por preencher;
+ *  - <a href> para o próprio site, ou para dantejo.pt, só com o caminho (/recrutamento/);
+ *  - no JSON-LD, cada referência a um "@id" do site tem o nó na mesma página (exceto #website).
+ * Nas páginas interiores (recrutamento/<nome>/): id="topo" e id="candidatura", o botão do
+ * cabeçalho a apontar para #candidatura e um percurso ([data-percurso]) igual ao BreadcrumbList.
+ * Nos guias (nó Article ou og:type "article", um exige o outro): um só Article, headline igual
+ * ao <h1>, autor visível, imagem e publisher; datas com hora e fuso, coerentes, não futuras e
+ * visíveis num <time>.
+ * No conjunto: cada página indexável, menos a inicial, recebe uma ligação de outra; o sitemap-0.xml
+ * lista exatamente as páginas indexáveis, o sitemap-index.xml aponta para ele e o robots.txt aponta
+ * para o sitemap-index.xml.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
@@ -49,8 +59,16 @@ if (!existsSync(pasta) || !statSync(pasta).isDirectory()) {
 const erros = [];
 const lerFicheiro = (rel) => readFileSync(join(pasta, rel), 'utf8');
 const existe = (rel) => existsSync(join(pasta, rel)) && statSync(join(pasta, rel)).isFile();
-/** Entidades que o Astro escreve nos atributos. */
-const descodificar = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+/** Entidades que o Astro escreve nos atributos e no texto, numa só passagem. */
+const ENTIDADES = { amp: '&', quot: '"', lt: '<', gt: '>', nbsp: '\u00a0' };
+const descodificar = (s) =>
+  s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|quot|lt|gt|nbsp));/gi, (_, hexa, decimal, nome) =>
+    nome ? ENTIDADES[nome.toLowerCase()] : String.fromCodePoint(parseInt(hexa ?? decimal, hexa ? 16 : 10)),
+  );
+/** Para comparar textos: sem U+2060, e U+00A0 e espaços seguidos valem um espaço. */
+const limpar = (s) => String(s ?? '').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
+/** O texto que se lê num pedaço de HTML. */
+const textoDe = (html) => limpar(descodificar(html.replace(/<[a-z!/](?:[^>"']|"[^"]*"|'[^']*')*>/gi, '')));
 /** decodeURIComponent que não pára a verificação com um "%" solto: devolve o texto como está. */
 const descodificarUri = (s) => {
   try {
@@ -93,7 +111,8 @@ function etiquetas(html, nome) {
 const metas = (html) => etiquetas(html, 'meta');
 const meta = (html, chave, valor) => metas(html).find((m) => m[chave] === valor)?.content;
 const canonicalDe = (html) => etiquetas(html, 'link').find((l) => l.rel === 'canonical')?.href;
-const idsDe = (html) => new Set([...html.matchAll(/\sid=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/g)].map((m) => m[1] ?? m[2] ?? m[3]));
+const listaDeIds = (html) => [...html.matchAll(/\sid=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+const idsDe = (html) => new Set(listaDeIds(html));
 const eNoindex = (html) => /noindex/i.test(meta(html, 'name', 'robots') ?? '');
 
 // ---------------------------------------------------------------------------------------
@@ -163,16 +182,146 @@ function verificarFicheiro(endereco, base, falha, rotulo) {
   else if (!existe(alvo)) falha(`${rotulo} em falta na build: ${endereco}`);
 }
 
-/** Percorre o JSON-LD e junta os tipos, os "@id" e os restantes endereços absolutos (logótipo, imagens, páginas). */
+/**
+ * Percorre o JSON-LD e junta os tipos, os "@id", os nós, as referências (objetos só com "@id")
+ * e os restantes endereços absolutos (logótipo, imagens, páginas).
+ */
 function percorrer(no, achados, chave = '') {
   if (Array.isArray(no)) no.forEach((n) => percorrer(n, achados, chave));
   else if (no && typeof no === 'object') {
     if (no['@type']) achados.tipos.push(...[].concat(no['@type']));
+    if (Object.keys(no).join() === '@id') achados.referencias.push(no['@id']);
+    else achados.nos.push(no);
     for (const [k, v] of Object.entries(no)) percorrer(v, achados, k);
   } else if (typeof no === 'string') {
     if (chave === '@id') achados.ids.push(no);
     else if (/^https?:\/\//i.test(no)) achados.urls.push(no);
   }
+}
+
+const nosDoTipo = (achados, tipo) => achados.nos.filter((n) => [].concat(n['@type']).includes(tipo));
+
+// ---------------------------------------------------------------------------------------
+// Estrutura, referências, páginas interiores e guias
+
+function verificarIds(html, falha) {
+  const vistos = new Set();
+  const repetidos = new Set();
+  for (const id of listaDeIds(html)) (vistos.has(id) ? repetidos : vistos).add(id);
+  for (const id of repetidos) falha(`id="${id}" repetido (mudar o título que gera este id)`);
+}
+
+function verificarTitulos(principal, falha) {
+  let anterior = 0;
+  for (const [, nivel, resto] of principal.matchAll(/<h([1-6])\b([\s\S]*?<\/h\1>)/gi)) {
+    const atual = Number(nivel);
+    const titulo = textoDe(`<h${nivel}${resto}`);
+    if (!anterior && atual !== 1) falha(`o primeiro título do <main> é <h${atual}> ("${titulo}"), não o <h1>`);
+    else if (anterior && atual > anterior + 1) falha(`título salta de <h${anterior}> para <h${atual}>: "${titulo}"`);
+    anterior = atual;
+  }
+}
+
+/** "[[" também aparece como %5B%5B quando o marcador está num endereço. */
+function verificarMarcadores(html, falha) {
+  const marcadores = [...html.matchAll(/(?:\[\[|%5B%5B)[^<"\]]{0,40}/gi)];
+  if (marcadores.length) {
+    falha(`marcador do modelo por preencher: ${descodificar(marcadores[0][0])} (${marcadores.length} no total)`);
+  }
+}
+
+/** Engano típico de quem cola uma ligação do Word: o endereço completo em vez do caminho. */
+function eEnderecoCompleto(href) {
+  if (!/^\s*(https?:)?\/\//i.test(href)) return false;
+  let host;
+  try {
+    host = new URL(href, raiz).hostname;
+  } catch {
+    return false;
+  }
+  const semWww = (h) => h.replace(/^www\./, '');
+  return [semWww(raiz.hostname), 'dantejo.pt'].includes(semWww(host));
+}
+
+function verificarReferencias(achados, base, falha) {
+  const absoluto = (id) => URL.parse(id, base)?.href;
+  const definidos = new Set(achados.nos.filter((n) => n['@id']).map((n) => absoluto(n['@id'])));
+  for (const id of new Set(achados.referencias)) {
+    const alvo = absoluto(id);
+    if (!alvo?.startsWith(raiz.href) || alvo === `${raiz.href}#website`) continue;
+    if (!definidos.has(alvo)) falha(`JSON-LD refere "${id}", mas a página não tem esse nó`);
+  }
+}
+
+/** A barra fixa precisa das duas âncoras. */
+function verificarAncoras(html, falha) {
+  const ids = idsDe(html);
+  for (const id of ['topo', 'candidatura']) if (!ids.has(id)) falha(`falta id="${id}" (sem ele a barra fixa não aparece)`);
+  const botoes = etiquetas(html, 'a').filter((a) => a.class?.split(/\s+/).includes('bar__cta'));
+  if (!botoes.length || botoes.some((a) => a.href !== '#candidatura')) {
+    falha('o botão do cabeçalho (.bar__cta) tem de apontar para #candidatura');
+  }
+}
+
+function verificarPercurso(html, achados, publico, falha) {
+  const visiveis = [...html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi)]
+    .map((m) => m[0])
+    .filter((nav) => 'data-percurso' in etiquetas(nav, 'nav')[0]);
+  const listas = nosDoTipo(achados, 'BreadcrumbList');
+  if (visiveis.length !== 1) return falha(`tem ${visiveis.length} percursos [data-percurso] (tem de ter um)`);
+  if (listas.length !== 1) return falha(`tem ${listas.length} BreadcrumbList no JSON-LD (tem de ter um)`);
+
+  const passos = [...visiveis[0].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1]);
+  const itens = [].concat(listas[0].itemListElement ?? []);
+  if (passos.length < 2) falha('o percurso tem menos de dois passos');
+  if (itens.length !== passos.length) {
+    return falha(`o BreadcrumbList tem ${itens.length} passos e o percurso visível ${passos.length}`);
+  }
+  passos.forEach((passo, i) => {
+    const nome = textoDe(passo);
+    const item = itens[i];
+    const erro = (msg) => falha(`percurso, passo ${i + 1} ("${nome}"): ${msg}`);
+    if (item.position !== i + 1) erro(`position ${item.position} no BreadcrumbList`);
+    if (limpar(item.name) !== nome) erro(`o BreadcrumbList chama-lhe "${item.name}"`);
+    const href = etiquetas(passo, 'a')[0]?.href;
+    if (i < passos.length - 1 && !href) return erro('falta a ligação');
+    const endereco = i < passos.length - 1 ? URL.parse(href, publico)?.href : publico.href;
+    if (item.item !== endereco) erro(`item ${item.item} em vez de ${endereco}`);
+  });
+}
+
+function verificarDatas(artigo, principal, falha) {
+  const visiveis = new Set(etiquetas(principal, 'time').map((t) => t.datetime));
+  const instantes = ['datePublished', 'dateModified'].map((campo) => {
+    const valor = String(artigo[campo] ?? '');
+    const completa = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(valor);
+    const instante = completa ? Date.parse(valor) : NaN;
+    if (Number.isNaN(instante)) falha(`${campo} sem data completa, com hora e fuso: "${valor}"`);
+    else {
+      if (instante > Date.now() + 24 * 60 * 60 * 1000) falha(`${campo} está no futuro: ${valor}`);
+      if (!visiveis.has(valor.slice(0, 10))) falha(`${campo}: falta <time datetime="${valor.slice(0, 10)}"> visível`);
+    }
+    return instante;
+  });
+  if (instantes[1] < instantes[0]) falha('a revisão (dateModified) é anterior à publicação (datePublished)');
+}
+
+function verificarArtigo(html, principal, achados, falha) {
+  const artigos = nosDoTipo(achados, 'Article');
+  const ogArtigo = meta(html, 'property', 'og:type') === 'article';
+  if (!artigos.length && !ogArtigo) return;
+  if (!ogArtigo) falha('tem Article no JSON-LD mas og:type não é "article"');
+  if (artigos.length !== 1) return falha(`tem ${artigos.length} Article no JSON-LD (um guia tem um)`);
+
+  const [artigo] = artigos;
+  const h1 = textoDe(principal.match(/<h1\b[\s\S]*?<\/h1>/i)?.[0] ?? '');
+  if (limpar(artigo.headline) !== h1) falha(`headline "${artigo.headline}" diferente do H1 "${h1}"`);
+  const autor = limpar(artigo.author?.name);
+  if (!autor) falha('Article sem author.name');
+  else if (!textoDe(principal).includes(autor)) falha(`o autor "${autor}" não aparece na página`);
+  if (![].concat(artigo.image ?? []).some((i) => typeof i === 'string' && i)) falha('Article sem image');
+  if (!artigo.publisher) falha('Article sem publisher');
+  verificarDatas(artigo, principal, falha);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -181,6 +330,8 @@ function percorrer(no, achados, chave = '') {
 const titulos = new Map();
 const descricoes = new Map();
 const indexaveis = new Set(); // URLs públicos das páginas indexáveis
+const ficheirosIndexaveis = [];
+const ligadas = new Set(); // ficheiros com uma ligação vinda de outra página indexável
 
 for (const [ficheiro, html] of paginas) {
   const original = originais.get(ficheiro);
@@ -200,6 +351,7 @@ for (const [ficheiro, html] of paginas) {
 
   if (!noindex) {
     indexaveis.add(publico.href);
+    ficheirosIndexaveis.push(ficheiro);
 
     if (titulo) {
       if (titulos.has(titulo)) falha(`título igual ao de ${titulos.get(titulo)}`);
@@ -223,11 +375,13 @@ for (const [ficheiro, html] of paginas) {
       } catch {}
       if (!alvo) falha(`og:image aponta para fora do site: ${og}`);
       else if (!existe(alvo)) falha(`og:image não existe na build: ${og}`);
+      else if (!/\.(jpe?g|png|webp)$/i.test(alvo)) falha(`og:image não é uma imagem: ${og} (falta o ogImage no seo da página)`);
     }
+    if (!meta(html, 'property', 'og:image:alt')) falha('falta og:image:alt (o ogImageAlt no seo da página)');
   }
 
   // JSON-LD
-  const achados = { tipos: [], ids: [], urls: [] };
+  const achados = { tipos: [], ids: [], urls: [], nos: [], referencias: [] };
   for (const m of semComentarios(original).matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       percorrer(JSON.parse(m[1]), achados);
@@ -258,6 +412,19 @@ for (const [ficheiro, html] of paginas) {
     }
   }
   for (const endereco of new Set(achados.urls)) verificarFicheiro(endereco, publico, falha, 'endereço do JSON-LD');
+
+  verificarReferencias(achados, publico, falha);
+
+  // Estrutura, páginas interiores e guias
+  const principal = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+  verificarIds(html, falha);
+  verificarTitulos(principal, falha);
+  verificarMarcadores(html, falha);
+  if (/^recrutamento\/[^/]+\/index\.html$/.test(ficheiro)) {
+    verificarAncoras(html, falha);
+    verificarPercurso(html, achados, publico, falha);
+  }
+  verificarArtigo(html, principal, achados, falha);
 
   // Imagens
   for (const img of etiquetas(html, 'img')) {
@@ -292,7 +459,9 @@ for (const [ficheiro, html] of paginas) {
   // Ligações
   const idsLocais = idsDe(html);
   for (const { href: bruto } of etiquetas(html, 'a')) {
+    if (bruto === '') falha('ligação sem endereço (no Markdown, [texto]())');
     if (!bruto || /^(mailto:|tel:|javascript:)/i.test(bruto)) continue;
+    if (eEnderecoCompleto(bruto)) falha(`ligação com o endereço completo: ${bruto} (escrever só o caminho, como em [texto](/recrutamento/))`);
     if (bruto.startsWith('#')) {
       const id = descodificarUri(bruto.slice(1));
       if (!semAlvo(id) && !idsLocais.has(id)) falha(`âncora sem destino na página: ${bruto}`);
@@ -308,6 +477,7 @@ for (const [ficheiro, html] of paginas) {
     if (!/^https?:$/.test(u.protocol) || !eDoSite(u)) continue; // outro endereço: fora do âmbito
 
     const alvo = ficheiroDe(u);
+    if (!noindex && alvo !== ficheiro) ligadas.add(alvo);
     if (!u.pathname.endsWith('/') && existe(ficheiroDe(new URL(`${u.pathname}/`, u)) ?? '')) {
       // O GitHub Pages redireciona, mas o site usa sempre a barra final (trailingSlash: 'always').
       falha(`ligação a uma página sem "/" no fim: ${bruto}`);
@@ -324,6 +494,10 @@ for (const [ficheiro, html] of paginas) {
 
 // ---------------------------------------------------------------------------------------
 // Verificação do conjunto
+
+for (const f of ficheirosIndexaveis) {
+  if (f !== 'index.html' && !ligadas.has(f)) erros.push(`${f}: nenhuma página indexável tem uma ligação para esta`);
+}
 
 if (!existe('sitemap-0.xml')) {
   erros.push('sitemap-0.xml: não existe');

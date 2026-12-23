@@ -1,0 +1,60 @@
+---
+/** Os guias publicados. Sem nenhum, a secção não aparece. */
+import SectionHead from '../SectionHead.astro';
+import { guia, guias } from '../../data/paginas/guias';
+import { espacos } from '../../data/texto';
+import { url } from '../../lib/paths';
+import { listarGuias, porExtenso, dataCurta } from '../../lib/guias';
+
+const lista = await listarGuias();
+---
+{lista.length > 0 && (
+  <section id={guias.id} class="section" aria-labelledby="guias-title">
+    <div class="container guias">
+      <div class="guias__head">
+        <SectionHead eyebrow={guias.eyebrow} title={guias.title} titleId="guias-title" lead={guias.lead} size="m" />
+      </div>
+      <ul class="guias__lista">
+        {lista.map(({ id, data }) => (
+          <li class="rule-top">
+            <h3 class="display-s"><a class="link" href={url(`/recrutamento/${id}/`)}>{espacos(data.title)}</a></h3>
+            <p class="muted measure guias__texto">{espacos(data.seo.description)}</p>
+            <p class="small muted guias__data">
+              {data.revisto ? guia.revisto : guia.publicado}{' '}<time datetime={dataCurta(data.revisto ?? data.publicado)}>{porExtenso(data.revisto ?? data.publicado)}</time>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .guias {
+    display: grid;
+    gap: 2rem;
+  }
+  .guias__head :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .guias__lista {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+  }
+  .guias__texto {
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+  .guias__data {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .guias {
+      grid-template-columns: 4fr 8fr;
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+/** Estilos do Markdown dos guias (as classes e os atributos vêm de src/lib/markdown.ts). */
+---
+<div class="prosa"><slot /></div>
+
+<style>
+  .prosa {
+    /* É um texto longo: linhas mais curtas do que no resto do site, com cerca de 72 caracteres. */
+    --measure: 56ch;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .prosa > :global(* + *) {
+    margin-top: 1.25rem;
+  }
+  .prosa > :global(:not(table, h2)) {
+    max-width: var(--measure);
+  }
+  .prosa :global(h2) {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .prosa :global(h3),
+  .prosa :global(h4) {
+    margin-top: 2.25rem;
+    font-family: var(--font-text);
+    font-size: var(--fs-title);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .prosa :global(h4) {
+    font-size: 1em;
+  }
+  .prosa :global(h3 + *),
+  .prosa :global(h4 + *) {
+    margin-top: 0.75rem;
+  }
+  .prosa > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    padding-left: 1.5rem;
+  }
+  .prosa :global(ul) {
+    list-style-type: square;
+  }
+  .prosa :global(ul > li::marker) {
+    color: var(--peach-deep);
+  }
+  .prosa :global(ol) {
+    padding-left: 2.5rem;
+  }
+  .prosa :global(ol > li::marker) {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--ghost);
+  }
+  .prosa :global(li + li) {
+    margin-top: 0.75rem;
+  }
+  .prosa :global(ol > li + li) {
+    margin-top: 1.25rem;
+  }
+
+  /* A meio do texto, o sublinhado é o único sinal da ligação, e o pêssego não tem contraste para isso. */
+  .prosa :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-3);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color 0.2s var(--ease);
+  }
+  .prosa :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  .prosa :global(.nota) {
+    background: var(--paper);
+    border-left: 2px solid var(--accent-rule);
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .prosa :global(.nota > * + *),
+  .prosa :global(blockquote > * + *),
+  .prosa :global(li > p + *) {
+    margin-top: 0.75rem;
+  }
+  .prosa :global(.nota__titulo) {
+    font-size: var(--fs-title);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .prosa :global(.nota__titulo strong) {
+    font-weight: inherit;
+  }
+  .prosa :global(blockquote) {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--line-strong);
+    color: var(--text-muted);
+  }
+  .prosa :global(small) {
+    display: block;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* Tabela: empilhada em ecrã estreito. */
+  .prosa :global(table),
+  .prosa :global(tbody),
+  .prosa :global(tr),
+  .prosa :global(th),
+  .prosa :global(td) {
+    display: block;
+  }
+  .prosa :global(table) {
+    width: 100%;
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .prosa :global(thead) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prosa :global(th) {
+    font-weight: 600;
+    text-align: left;
+  }
+  .prosa :global(tbody tr) {
+    border-top: 1px solid var(--line-strong);
+    padding-block: 1rem;
+  }
+  .prosa :global(td) {
+    margin-top: 0.75rem;
+  }
+  .prosa :global(td::before) {
+    content: attr(data-rotulo);
+    /* Só para o ecrã: os leitores de ecrã já dizem o cabeçalho da coluna. */
+    content: attr(data-rotulo) / '';
+    display: block;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .prosa :global(table) {
+      display: table;
+      border-collapse: collapse;
+    }
+    .prosa :global(thead) {
+      display: table-header-group;
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+    .prosa :global(tbody) {
+      display: table-row-group;
+    }
+    .prosa :global(tr) {
+      display: table-row;
+    }
+    .prosa :global(th),
+    .prosa :global(td) {
+      display: table-cell;
+      margin: 0;
+      padding: 1rem 1.5rem 1rem 0;
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+    .prosa :global(thead th) {
+      padding-block: 0 0.75rem;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: var(--fs-small);
+      color: var(--text-muted);
+      vertical-align: bottom;
+    }
+    .prosa :global(tbody tr) {
+      border-top: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .prosa :global(td::before) {
+      content: none;
+    }
+  }
+</style>

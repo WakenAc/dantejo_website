@@ -1,6 +1,7 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import { procuramos } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 ---
 <section id={procuramos.id} class="panel" aria-labelledby="procuramos-title">
   <div class="container">
@@ -19,7 +20,7 @@ import { procuramos } from '../../data/paginas/recrutamento';
             </div>
           ))}
         </dl>
-        <a class="btn btn--solid btn--lg procuramos__cta" href={procuramos.cta.href}>{procuramos.cta.label}</a>
+        <a class="btn btn--solid btn--lg procuramos__cta" href={resolveHref(procuramos.cta.href, Astro.url.pathname)}>{procuramos.cta.label}</a>
       </div>
     </div>
   </div>

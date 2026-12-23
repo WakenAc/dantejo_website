@@ -20,6 +20,8 @@ export const comum = typeset({
     mainSiteText: 'Comprar ou vender casa',
     mainSiteLabel: 'Comprar ou vender casa em dantejo.com',
   },
+  /** Percurso das páginas interiores: «Recrutamento › Nome da página». */
+  percurso: { label: 'Caminho de navegação', recrutamento: 'Recrutamento' },
 });
 
 /** Morada da loja, pronta a mostrar. Os dados estruturados usam `site.address`, sem caracteres invisíveis. */

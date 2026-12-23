@@ -246,6 +246,12 @@ const pathname = Astro.url.pathname;
       margin-left: 0.5rem;
     }
   }
+  /* Impresso a meio da página, o cabeçalho fixo tapava o texto. */
+  @media print {
+    .bar {
+      position: static;
+    }
+  }
 </style>
 
 <script>

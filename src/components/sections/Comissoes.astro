@@ -1,6 +1,7 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import { comissoes as c } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 
 const blocks = [c.trimestre, c.ano, c.incentivos];
 ---
@@ -95,7 +96,7 @@ const blocks = [c.trimestre, c.ano, c.incentivos];
           </ul>
         </div>
 
-        <p class="cta"><a class="btn btn--peach btn--lg" href={c.cta.href}>{c.cta.label}</a><a class="btn btn--lg" href={c.ctaSecondary.href}>{c.ctaSecondary.label}</a></p>
+        <p class="cta"><a class="btn btn--peach btn--lg" href={resolveHref(c.cta.href, Astro.url.pathname)}>{c.cta.label}</a><a class="btn btn--lg" href={resolveHref(c.ctaSecondary.href, Astro.url.pathname)}>{c.ctaSecondary.label}</a></p>
       </div>
     </div>
   </div>

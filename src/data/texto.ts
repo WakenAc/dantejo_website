@@ -19,15 +19,21 @@ export const k = (text: string): Segment => ({ text, tone: 'ink' });
 export const lista = (items: readonly string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}` : (items[0] ?? '');
 
-/**
- * Espaços inseparáveis em valores ("15 000 €") e um separador invisível depois do hífen (U+2060)
- * nos códigos postais ("2900-590") e nos nomes próprios compostos ("Guiné-Bissau"), para não
- * partirem ao meio da linha. Não se usa o hífen inseparável (U+2011) porque as fontes do site não o têm.
- */
-const nb = (s: string) =>
+/** Espaços inseparáveis em valores ("15 000 €") e em referências legais ("n.º 15/2013", "artigo 19.º"). */
+export const espacos = (s: string) =>
   s
     .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
     .replace(/(\d) (€|%)/g, '$1\u00a0$2')
+    .replace(/\b(n\.ºs?|[Aa]rtigos?|[Cc]láusulas?) (?=\d)/g, '$1\u00a0')
+    .replace(/\b([Aa]líneas?) (?=[a-z]\))/g, '$1\u00a0');
+
+/**
+ * `espacos` mais um separador invisível depois do hífen (U+2060) nos códigos postais ("2900-590") e nos
+ * nomes próprios compostos ("Guiné-Bissau"), para não partirem ao meio da linha. Não se usa o hífen
+ * inseparável (U+2011) porque as fontes do site não o têm.
+ */
+const nb = (s: string) =>
+  espacos(s)
     .replace(/\b(\d{4})-(\d{3})\b/g, '$1-\u2060$2')
     .replace(/(\p{Lu}\p{Ll}+)-(\p{Lu})/gu, '$1-\u2060$2');
 

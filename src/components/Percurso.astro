@@ -1,0 +1,53 @@
+---
+import { comum } from '../data/comum';
+import { resolveHref } from '../lib/paths';
+
+interface Props {
+  /** O último é a página atual: vai sem `href`. */
+  passos: { label: string; href?: string }[];
+}
+const { passos } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+<nav class="percurso small" aria-label={comum.percurso.label} data-percurso>
+  <ol class="percurso__lista">
+    {passos.map((p) => (
+      <li>
+        {p.href ? <a href={resolveHref(p.href, pathname)}>{p.label}</a> : <span aria-current="page">{p.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .percurso {
+    color: var(--text-muted);
+  }
+  .percurso__lista {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+  }
+  li + li::before {
+    content: '›';
+    content: '›' / '';
+    margin-right: 0.625rem;
+  }
+  a {
+    display: inline-block;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-rule);
+    text-underline-offset: 0.25em;
+  }
+  [aria-current] {
+    color: var(--text);
+  }
+</style>

@@ -20,8 +20,10 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Só nas páginas de recrutamento (acabam em #candidatura). */
   stickyCta?: boolean;
+  /** Só nos guias: data e hora com fuso, para og:article. */
+  artigo?: { publicado: string; revisto?: string };
 }
-const { seo, noindex = false, menu, jsonLd, stickyCta = false } = Astro.props;
+const { seo, noindex = false, menu, jsonLd, stickyCta = false, artigo } = Astro.props;
 /** A barra fixa só existe nas páginas de recrutamento; `com-barra` reserva-lhe espaço (StickyCta.astro, Footer.astro). */
 const barra = stickyCta ? menu.stickyCta : undefined;
 ---
@@ -32,7 +34,7 @@ const barra = stickyCta ? menu.stickyCta : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-sora" preload />
     <Font cssVariable="--font-inter" preload />
-    <Seo {...seo} noindex={noindex} />
+    <Seo {...seo} noindex={noindex} artigo={artigo} />
     {jsonLd && <JsonLd nodes={jsonLd} />}
   </head>
   <body>

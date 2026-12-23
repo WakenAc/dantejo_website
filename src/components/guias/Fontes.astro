@@ -1,0 +1,44 @@
+---
+import { guia } from '../../data/paginas/guias';
+import { espacos } from '../../data/texto';
+import { porExtenso } from '../../lib/guias';
+
+interface Props {
+  consultadas: Date;
+  lista: { texto: string; url: string }[];
+}
+const { consultadas, lista } = Astro.props;
+const { fontes } = guia;
+---
+<section id={fontes.id} class="fontes" aria-labelledby="fontes-title">
+  <h2 id="fontes-title" class="display-s">{fontes.title}</h2>
+  <p class="small muted fontes__nota">{fontes.nota.replace('{data}', porExtenso(consultadas))}</p>
+  <ul class="fontes__lista">
+    {lista.map((f) => <li><a class="link" href={f.url}>{espacos(f.texto)}</a></li>)}
+  </ul>
+</section>
+
+<style>
+  .fontes {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line-strong);
+    font-size: 0.9375rem;
+  }
+  .fontes__nota {
+    margin-top: 0.75rem;
+  }
+  .fontes__lista {
+    display: grid;
+    gap: 0.75rem;
+    max-width: var(--measure);
+    margin: 1.5rem 0 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  /* São muitas ligações seguidas: um sublinhado mais leve do que no texto, mas da mesma cor. */
+  .fontes__lista a {
+    --accent-rule: var(--ink-3);
+    text-decoration-thickness: 1px;
+  }
+</style>

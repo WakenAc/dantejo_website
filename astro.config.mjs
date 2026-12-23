@@ -1,5 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { tratarGuias } from './src/lib/markdown.ts';
 
 // O endereço vem da publicação: o deploy.yml lê-o do GitHub Pages (actions/configure-pages) e passa-o
 // em SITE_URL e BASE_PATH. Sem SITE_URL (em casa, npm run dev/build), vale o endereço provisório.
@@ -16,7 +18,13 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  // Um guia com o nome de uma página que já existe pára a build. Sem isto, o Astro só avisava e não o publicava.
+  prerenderConflictBehavior: 'error',
   build: { inlineStylesheets: 'always' },
+  markdown: {
+    // Os guias saem com a pontuação com que foram aprovados, sem aspas nem travessões "inteligentes".
+    processor: satteri({ features: { smartPunctuation: false }, hastPlugins: [tratarGuias(base.replace(/\/+$/, ''))] }),
+  },
   vite: {
     build: {
       // Sem isto, o minificador reescreve `(min-width: 48rem)` como `(width>=48rem)`,

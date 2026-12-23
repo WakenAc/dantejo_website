@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import TwoTone from '../TwoTone.astro';
 import { hero } from '../../data/paginas/recrutamento';
+import { resolveHref } from '../../lib/paths';
 import sala from '../../assets/sala-loja-dantejo-prime-setubal.jpg';
 ---
 <section id={hero.id} class="hero" aria-labelledby="hero-title">
@@ -10,8 +11,8 @@ import sala from '../../assets/sala-loja-dantejo-prime-setubal.jpg';
     <h1 id="hero-title" class="display-xl hero__title"><TwoTone segments={hero.title} /></h1>
     <p class="lead hero__lead">{hero.lead}</p>
     <div class="hero__actions">
-      <a class="btn btn--solid btn--lg" href={hero.ctaPrimary.href}>{hero.ctaPrimary.label}</a>
-      <a class="btn btn--lg" href={hero.ctaSecondary.href}>{hero.ctaSecondary.label}</a>
+      <a class="btn btn--solid btn--lg" href={resolveHref(hero.ctaPrimary.href, Astro.url.pathname)}>{hero.ctaPrimary.label}</a>
+      <a class="btn btn--lg" href={resolveHref(hero.ctaSecondary.href, Astro.url.pathname)}>{hero.ctaSecondary.label}</a>
     </div>
     <p class="small muted hero__note">{hero.note}</p>
     <ul class="hero__stats" aria-label={hero.statsLabel}>
