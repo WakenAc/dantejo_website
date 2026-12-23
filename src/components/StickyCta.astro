@@ -43,8 +43,8 @@ const { cta } = Astro.props;
   .sticky__call {
     flex: none;
   }
-  /* Também sai com o ecrã muito baixo (ampliação a 400%): com o cabeçalho, tapava o texto quase todo. */
-  @media (min-width: 48rem), (max-height: 20rem) {
+  /* Também sai no papel, onde tapava o fundo das folhas, e com o ecrã muito baixo (ampliação a 400%). */
+  @media print, (min-width: 48rem), (max-height: 20rem) {
     .sticky {
       display: none;
     }
